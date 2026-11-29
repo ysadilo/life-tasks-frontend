@@ -60,13 +60,6 @@
   --color-today-border: #e2e800;
   --color-accent-light-text: #2e3439;
 
-  /* AI features (e.g. "From photo"): a soft violet surface; the rim is in the component. */
-  --color-ai-bg: #f3f0fb;
-  --color-ai-text: #3e2e7a;
-  --color-ai-shadow: rgba(126, 95, 207, 0.45);
-  --color-ai-tag-bg: #ffffff;
-  --color-ai-tag-border: #cbbdf0;
-
   /* Done is acid in v7. */
   --color-success-bg: #f8f9c2;
   --color-success-border: #e2e800;
@@ -190,12 +183,6 @@
   --color-today-bg: #34371c;
   --color-today-border: #6b6f12;
   --color-accent-light-text: #e6ea7a;
-
-  --color-ai-bg: #2f2c40;
-  --color-ai-text: #ddd4f5;
-  --color-ai-shadow: rgba(126, 95, 207, 0.35);
-  --color-ai-tag-bg: #2b3236;
-  --color-ai-tag-border: #4e4473;
 
   --color-success-bg: #3a3d1a;
   --color-success-border: #6b6f12;

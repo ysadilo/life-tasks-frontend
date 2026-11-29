@@ -8,7 +8,7 @@ interface RoutinesToggleProps {
   className?: string;
 }
 
-/** "↻ 2 routines": recurring tasks stay folded into one line until it's clicked. */
+/** "↻ 2 routines": folds a day's recurring tasks into one line when clicked. */
 export function RoutinesToggle({ count, open, onToggle, className }: RoutinesToggleProps) {
   const { t } = useTranslation();
   return (

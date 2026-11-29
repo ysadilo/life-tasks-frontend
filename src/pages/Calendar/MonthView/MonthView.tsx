@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { taskForm } from '../../../components/task';
+import { RecurrenceIcon, taskForm } from '../../../components/task';
 import { useLifeAreaLookup } from '../../../hooks/useLifeAreas';
 import { lifeAreaColorVar } from '../../../lib/lifeAreas';
 import { buildMonthGrid, isSameDay, localISODate, startOfDay } from '../../../lib/dateUtils';
@@ -18,7 +18,7 @@ interface MonthViewProps {
   onSelect: (day: Date) => void;
 }
 
-/** Area dots under a day number; one per one-off task, at most this many. */
+/** Area dots under a day number: one per task (filled) or routine (ring), at most this many. */
 const MAX_DOTS = 3;
 
 /** v7 month: a compact grid with area dots, and the selected day's tasks beside it (below on phones). */
@@ -41,7 +41,7 @@ export function MonthView({ anchor, entries, selected, onSelect }: MonthViewProp
         </div>
         <div className={styles.grid}>
           {cells.map((cell) => {
-            const { tasks } = splitDayEntries(entriesOn(cell.date));
+            const { tasks, routines } = splitDayEntries(entriesOn(cell.date));
             const isSelected = isSameDay(cell.date, selected);
             const isToday = isSameDay(cell.date, today);
             return (
@@ -58,13 +58,13 @@ export function MonthView({ anchor, entries, selected, onSelect }: MonthViewProp
               >
                 <span className={styles.number}>{cell.date.getDate()}</span>
                 <span className={styles.dots} aria-hidden="true">
-                  {tasks.slice(0, MAX_DOTS).map((entry) => {
+                  {[...tasks, ...routines].slice(0, MAX_DOTS).map((entry) => {
                     const area = entry.task.areaId ? areas.get(entry.task.areaId) : undefined;
                     return (
                       <span
                         key={entry.key}
-                        className={styles.dot}
-                        style={{ background: area ? lifeAreaColorVar(area.order) : undefined }}
+                        className={entry.task.recurrence ? `${styles.dot} ${styles.routineDot}` : styles.dot}
+                        style={{ color: area ? lifeAreaColorVar(area.order) : undefined }}
                       />
                     );
                   })}
@@ -93,7 +93,6 @@ interface DayPanelProps {
 function DayPanel({ day, title, entries }: DayPanelProps) {
   const { t, i18n } = useTranslation();
   const areas = useLifeAreaLookup();
-  // The panel is where you look up a day, so its routines start unfolded.
   const [showRoutines, setShowRoutines] = useState(true);
   const { tasks, routines } = splitDayEntries(entries);
   const canAdd = day >= startOfDay(new Date());
@@ -115,6 +114,7 @@ function DayPanel({ day, title, entries }: DayPanelProps) {
         <span className={entry.done ? `${styles.rowTitle} ${styles.rowDone}` : styles.rowTitle}>
           {entry.task.title}
         </span>
+        {entry.task.recurrence && <RecurrenceIcon task={entry.task} />}
       </button>
     );
   };

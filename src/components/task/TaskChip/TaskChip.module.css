@@ -36,10 +36,15 @@
 
 .meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 6px;
   font: 400 12px/1 var(--font-sans);
   color: var(--color-text-muted);
+}
+
+.time {
+  white-space: nowrap;
 }
 
 .areaDot {
