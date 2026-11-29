@@ -29,7 +29,13 @@ import {
   activeFilterCount,
   matchesFilters,
 } from '../../components/task';
-import { useTasksByStatus, useUpdateTaskStatus, useRecurringTasks, useToggleOccurrence } from '../../hooks/useTasks';
+import {
+  useTasksByStatus,
+  useUpdateTaskStatus,
+  useRecurringTasks,
+  useSetTaskDone,
+  useToggleOccurrence,
+} from '../../hooks/useTasks';
 import { useDeleteTaskWithUndo } from '../../hooks/useDeleteTaskWithUndo';
 import { usePreferences } from '../../hooks/usePreferences';
 import { useTaskFilters } from '../../hooks/useTaskFilters';
@@ -60,6 +66,7 @@ export default function Today() {
   const updateStatus = useUpdateTaskStatus();
   const deleteTask = useDeleteTaskWithUndo();
   const toggleOccurrence = useToggleOccurrence();
+  const setDone = useSetTaskDone();
   const manualOrder = useManualOrder();
 
   const { shared, me, members } = useBoardMembers();
@@ -82,13 +89,7 @@ export default function Today() {
 
   const today = useMemo(() => new Date(), []);
 
-  const toggle = (task: Task, done: boolean) => {
-    if (task.recurrence) {
-      toggleOccurrence.mutate({ id: task.id, date: occurrenceISO(today), done });
-    } else {
-      updateStatus.mutate({ id: task.id, status: done ? 'done' : 'today' });
-    }
-  };
+  const toggle = (task: Task, done: boolean) => setDone(task, done, today);
 
   // Recurring rows are virtual occurrences, so they can't be deleted or moved per day (swiping explains that). The BE would
   // promote a due-today task straight back to Today, so those can't be sent to the backlog either.

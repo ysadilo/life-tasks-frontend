@@ -1,1 +1,1 @@
-export { SidePanel } from './SidePanel';
+export { SidePanel, PanelClose } from './SidePanel';

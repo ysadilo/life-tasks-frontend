@@ -5,7 +5,7 @@ import type { TaskDraft } from '../../lib/quickAdd';
 interface TaskFormState {
   open: boolean;
   task: Task | null;
-  /** `view` is the read-only details of `task` (with an Edit button); `edit` is the form. */
+  /** `view` shows `task` read-only (checklist ticks save at once); `edit` is the form. */
   mode: 'view' | 'edit';
   /** Prefills the due date for a new task (e.g. clicking a calendar day). `YYYY-MM-DD`. */
   presetDate: string | null;

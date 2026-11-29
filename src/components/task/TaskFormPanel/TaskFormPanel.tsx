@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SidePanel } from '../../ui/SidePanel';
+import { PanelClose, SidePanel } from '../../ui/SidePanel';
 import { Button } from '../../ui/Button';
 import { Tooltip } from '../../ui/Tooltip';
 import { Input } from '../../ui/Input';
 import { DateField } from '../../ui/DateField';
 import { RichTextEditor } from '../../ui/RichText';
+import { SelectChip } from '../../ui/SelectChip';
+import { ToggleChips } from '../../ui/ToggleChips';
 import { toast } from '../../ui/Toast';
 import { isBlankHtml } from '../../../lib/richText';
-import { useCreateTask, useUpdateTask, useDeleteTask, type TaskInput } from '../../../hooks/useTasks';
+import { useCreateTask, useUpdateTask, type TaskInput } from '../../../hooks/useTasks';
+import { useDeleteTaskWithUndo } from '../../../hooks/useDeleteTaskWithUndo';
 import { usePhotoBatch } from '../../../hooks/usePhotoBatch';
 import { taskForm, useTaskFormState } from '../taskFormStore';
 import { leaveThen } from '../taskLeavingStore';
@@ -23,24 +26,37 @@ import {
   type TaskDraft,
 } from '../../../lib/quickAdd';
 import { PRIORITIES } from '../../../lib/priority';
-import { canActOn } from '../../../lib/assigneeView';
+import { lifeAreaColorVar } from '../../../lib/lifeAreas';
+import { useLocalToday } from '../../../lib/dateUtils';
 import { RECURRENCES, RECURRENCE_UNITS, MAX_CUSTOM_INTERVAL, isValidCustomInterval } from '../../../lib/recurrence';
-import { ENERGIES, EFFORT_MINUTES, energyRampKey, effortRampKey, priorityRampKey } from '../../../lib/taskMeta';
+import { ENERGIES } from '../../../lib/taskMeta';
 import type { Energy, LifeAreaId, Priority, Recurrence, RecurrenceUnit, Task, TaskStatus } from '../../../models';
-import { OptionGroup } from '../OptionGroup';
+import { PriorityFlag } from '../MetaChip';
 import { PhotoImportButton } from '../PhotoImportButton';
 import { PhotoTaskList } from '../PhotoTaskList';
 import { TaskDetails } from '../TaskDetails';
+import {
+  NotesHeading,
+  SheetBody,
+  SheetDelete,
+  SheetError,
+  SheetField as Field,
+  SheetFooter,
+  SheetHead,
+  SheetProps,
+  useTaskSubtitle,
+} from '../TaskSheet';
+import { DateChips, DurationField } from './TaskFields';
 import styles from './TaskFormPanel.module.css';
 
 /**
  * Mount once (see AppShell, beside <main>); opened from anywhere via `taskForm.openNew()` / `openView()` / `openEdit()`.
- * `openView` shows the read-only details first, with an Edit button that switches to the form.
+ * A task opens in view mode (ticking its checklist saves at once); Edit switches to the form, Cancel back.
  */
 const UNASSIGNED = 'unassigned';
 
 export function TaskFormPanel() {
-  const { open, task, presetDate, draft, mode, batch } = useTaskFormState();
+  const { open, task, mode, presetDate, draft, batch } = useTaskFormState();
   const { t } = useTranslation();
   const onClose = taskForm.close;
 
@@ -49,14 +65,10 @@ export function TaskFormPanel() {
       open={open}
       onClose={onClose}
       closeLabel={t('taskForm.close')}
+      hideHeader={!batch}
       title={
-        batch
-          ? t('photoBatch.title', { count: batch.drafts.length })
-          : task
-            ? t(mode === 'view' ? 'taskView.title' : 'taskForm.editTitle')
-            : t('taskForm.newTitle')
+        batch ? t('photoBatch.title', { count: batch.drafts.length }) : t(task ? 'taskView.title' : 'taskForm.newTitle')
       }
-      headerAction={task || batch ? undefined : <PhotoImportButton presetDate={presetDate} />}
     >
       {batch ? (
         <PhotoBatch key={batch.photoUrl ?? 'batch'} drafts={batch.drafts} photoUrl={batch.photoUrl} onClose={onClose} />
@@ -69,6 +81,8 @@ export function TaskFormPanel() {
           presetDate={presetDate}
           draft={draft}
           onClose={onClose}
+          // Editing a saved task: Cancel drops the changes and goes back to its view.
+          onCancel={task ? () => taskForm.openView(task) : onClose}
         />
       )}
     </SidePanel>
@@ -126,18 +140,23 @@ function TaskForm({
   presetDate,
   draft,
   onClose,
+  onCancel = onClose,
   onDone,
 }: {
   task: Task | null;
   presetDate: string | null;
   draft: TaskDraft | null;
+  /** After saving, and the header ×. */
   onClose: () => void;
+  /** The footer's Cancel (defaults to `onClose`). */
+  onCancel?: () => void;
   /** Set when editing one row of a photo batch: the form hands the result back instead of creating a task. */
   onDone?: (draft: TaskDraft) => void;
 }) {
   const { t } = useTranslation();
   const { data: lifeAreas } = useLifeAreas();
   const board = useBoardMembers();
+  const today = useLocalToday();
   const isEdit = task != null;
 
   const [title, setTitle] = useState(task?.title ?? draft?.title ?? '');
@@ -156,9 +175,7 @@ function TaskForm({
   );
   const [priority, setPriority] = useState<Priority | ''>(task?.priority ?? draft?.priority ?? '');
   const [energy, setEnergy] = useState<Energy | ''>(task?.energy ?? draft?.energy ?? '');
-  const [effort, setEffort] = useState(
-    task?.estimatedMinutes ? String(task.estimatedMinutes) : draft?.minutes ? String(draft.minutes) : ''
-  );
+  const [minutes, setMinutes] = useState<number | null>(task?.estimatedMinutes ?? draft?.minutes ?? null);
   const [recurrence, setRecurrence] = useState<Recurrence | ''>(task?.recurrence ?? draft?.recurrence ?? '');
   const [interval, setInterval] = useState(String(task?.recurrenceInterval ?? draft?.recurrenceInterval ?? 1));
   const [unit, setUnit] = useState<RecurrenceUnit>(task?.recurrenceUnit ?? draft?.recurrenceUnit ?? 'week');
@@ -170,10 +187,10 @@ function TaskForm({
 
   const createTask = useCreateTask();
   const updateTask = useUpdateTask();
-  const deleteTask = useDeleteTask();
+  const deleteTask = useDeleteTaskWithUndo();
 
-  const pending = createTask.isPending || updateTask.isPending || deleteTask.isPending;
-  const failed = createTask.isError || updateTask.isError || deleteTask.isError;
+  const pending = createTask.isPending || updateTask.isPending;
+  const failed = createTask.isError || updateTask.isError;
   const trimmedTitle = title.trim();
   // A recurring task needs a start date to anchor the cadence (enforced by the BE too).
   const missingStart = !!recurrence && !dueDate;
@@ -189,7 +206,7 @@ function TaskForm({
     assigneeId: assignee || null,
     priority: priority || null,
     energy: energy || null,
-    minutes: effort ? Number(effort) : null,
+    minutes,
     recurrence: recurrence || null,
     recurrenceInterval: custom ? Number(interval) : null,
     recurrenceUnit: custom ? unit : null,
@@ -199,6 +216,8 @@ function TaskForm({
     notifyTime,
   });
   const dueToday = mustBeToday(currentDraft());
+  // A new task dated after today is headed for the backlog: that becomes the primary action.
+  const dueLater = !!dueDate && dueDate > today;
   // aria-disabled (not disabled) so a tap still reaches the button and shows the tooltip.
   const toBacklog = () => !dueToday && save('backlog');
 
@@ -225,271 +244,270 @@ function TaskForm({
     }
   };
 
+  const remove = () => {
+    if (!task) return;
+    onClose();
+    void deleteTask(task);
+  };
+
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (onDone) {
       if (!blocked) onDone(currentDraft());
       return;
     }
-    save(recurrence ? 'backlog' : isEdit ? task.status : 'today');
+    save(recurrence ? 'backlog' : isEdit ? task.status : dueLater ? 'backlog' : 'today');
   };
+
+  const selectedArea = lifeAreas?.find((a) => a.id === area);
+  const subtitle = useTaskSubtitle(task);
+
+  const backlogButton = (variant: 'primary' | 'secondary') => (
+    <Tooltip text={dueToday && t('taskForm.backlogDueHint')}>
+      <Button
+        type={variant === 'primary' ? 'submit' : 'button'}
+        variant={variant}
+        disabled={blocked}
+        aria-disabled={dueToday}
+        onClick={variant === 'primary' ? undefined : toBacklog}
+      >
+        {t('taskForm.addToBacklog')}
+      </Button>
+    </Tooltip>
+  );
 
   return (
     <form className={styles.form} onSubmit={onSubmit}>
-      <div className={styles.fields}>
-        <Input
-          autoFocus
-          className={styles.titleInput}
-          placeholder={t('taskForm.titlePlaceholder')}
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        <div className={styles.props}>
-          <label className={styles.row}>
-            <span className={styles.label}>{recurrence ? t('taskForm.startsOn') : t('taskForm.dueDate')}</span>
-            <DateField value={dueDate} onChange={setDueDate} />
-          </label>
+      <SheetHead
+        title={
+          <input
+            // Only a new task jumps into typing; editing one keeps the phone keyboard down until a field is tapped.
+            autoFocus={!isEdit}
+            className={styles.titleInput}
+            aria-label={t('taskForm.titlePlaceholder')}
+            placeholder={t('taskForm.titlePlaceholder')}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        }
+        subtitle={subtitle}
+        actions={
+          isEdit ? (
+            <PanelClose label={t('taskForm.close')} onClick={onClose} />
+          ) : (
+            !onDone && <PhotoImportButton presetDate={presetDate} />
+          )
+        }
+      />
 
-          <OptionGroup
-            row
-            label={t('taskForm.priority')}
-            value={priority}
-            onChange={(v) => setPriority(v as Priority | '')}
-            options={PRIORITIES.map((p) => ({ value: p, label: p, rampKey: priorityRampKey(p) }))}
-          />
-          <OptionGroup
-            row
-            label={t('taskForm.effort')}
-            value={effort}
-            onChange={setEffort}
-            options={EFFORT_MINUTES.map((m) => ({
-              value: String(m),
-              label: t(`taskForm.effortOption.${m}`),
-              rampKey: effortRampKey(m),
-            }))}
-          />
-          <OptionGroup
-            row
-            label={t('taskForm.energy')}
-            value={energy}
-            onChange={(v) => setEnergy(v as Energy | '')}
-            options={ENERGIES.map((e) => ({
-              value: e,
-              label: t(`taskForm.energyOption.${e}`),
-              rampKey: energyRampKey(e),
-            }))}
-          />
+      <SheetBody>
+        <SheetProps>
+          <Field stackOnMobile label={recurrence ? t('taskForm.startsOn') : t('taskForm.dueDate')}>
+            <DateChips
+              label={recurrence ? t('taskForm.startsOn') : t('taskForm.dueDate')}
+              value={dueDate}
+              onChange={setDueDate}
+            />
+          </Field>
 
-          <label className={styles.row}>
-            <span className={styles.label}>{t('taskForm.area')}</span>
-            <select className={styles.select} value={area} onChange={(e) => setArea(e.target.value as LifeAreaId | '')}>
+          <Field stackOnMobile label={t('taskForm.recurrence')}>
+            <SelectChip
+              aria-label={t('taskForm.recurrence')}
+              value={recurrence}
+              onChange={(e) => setRecurrence(e.target.value as Recurrence | '')}
+            >
+              <option value="">{t('taskForm.recurrenceNever')}</option>
+              {RECURRENCES.map((r) => (
+                <option key={r} value={r}>
+                  {t(`taskForm.recurrenceOption.${r}`)}
+                </option>
+              ))}
+            </SelectChip>
+          </Field>
+          {custom && (
+            <Field stackOnMobile label={t('taskForm.customEvery')}>
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={MAX_CUSTOM_INTERVAL}
+                className={styles.interval}
+                aria-label={t('taskForm.customEvery')}
+                value={interval}
+                onChange={(e) => setInterval(e.target.value)}
+              />
+              <SelectChip
+                aria-label={t('taskForm.customEvery')}
+                value={unit}
+                onChange={(e) => setUnit(e.target.value as RecurrenceUnit)}
+              >
+                {RECURRENCE_UNITS.map((u) => (
+                  <option key={u} value={u}>
+                    {t(`taskForm.customUnit.${u}`, { count: Number(interval) || 1 })}
+                  </option>
+                ))}
+              </SelectChip>
+            </Field>
+          )}
+          {recurrence && (
+            <Field stackOnMobile label={t('taskForm.recurrenceEnd')}>
+              <DateField
+                className={styles.endDate}
+                aria-label={t('taskForm.recurrenceEnd')}
+                value={recurrenceEnd}
+                min={dueDate || undefined}
+                onChange={setRecurrenceEnd}
+              />
+            </Field>
+          )}
+
+          {dueDate && (
+            <Field stackOnMobile label={t('taskForm.notify')}>
+              {notifyDays !== '' && (
+                <Input
+                  type="time"
+                  className={styles.time}
+                  aria-label={t('taskForm.notifyTime')}
+                  value={notifyTime}
+                  onChange={(e) => setNotifyTime(e.target.value)}
+                />
+              )}
+              <SelectChip
+                aria-label={t('taskForm.notify')}
+                value={notifyDays}
+                onChange={(e) => setNotifyDays(e.target.value)}
+              >
+                <option value="">{t('taskForm.notifyOff')}</option>
+                {NOTIFY_DAYS_BEFORE.map((d) => (
+                  <option key={d} value={d}>
+                    {t('taskForm.notifyDaysBefore', { count: d })}
+                  </option>
+                ))}
+              </SelectChip>
+            </Field>
+          )}
+
+          <Field stackOnMobile label={t('taskForm.area')}>
+            <SelectChip
+              aria-label={t('taskForm.area')}
+              dot={selectedArea && lifeAreaColorVar(selectedArea.order)}
+              value={area}
+              onChange={(e) => setArea(e.target.value as LifeAreaId | '')}
+            >
               <option value="">{t('taskForm.areaNone')}</option>
               {lifeAreas?.map(({ id, name }) => (
                 <option key={id} value={id}>
                   {name}
                 </option>
               ))}
-            </select>
-          </label>
+            </SelectChip>
+          </Field>
 
           {board.shared && (
-            // Done tasks can't be reassigned (the BE rejects it too); a disabled fieldset disables its buttons.
-            <fieldset disabled={task?.status === 'done'} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-              <OptionGroup
-                row
-                label={t('board.assignee')}
-                value={assignee || UNASSIGNED}
-                onChange={(v) => setAssignee(v === UNASSIGNED ? '' : v)}
-                options={[
-                  ...board.members.map((m) => ({ value: m.userId, label: memberLabel(m, t) })),
-                  { value: UNASSIGNED, label: t('board.unassigned') },
-                ]}
-              />
-            </fieldset>
+            <Field stackOnMobile label={t('board.assignee')}>
+              {/* Done tasks can't be reassigned (the BE rejects it too); a disabled fieldset disables its buttons. */}
+              <fieldset disabled={task?.status === 'done'} className={styles.fieldset}>
+                <ToggleChips
+                  label={t('board.assignee')}
+                  value={assignee || UNASSIGNED}
+                  onChange={(v) => setAssignee(v === UNASSIGNED ? '' : v)}
+                  options={[
+                    ...board.members.map((m) => ({ value: m.userId, label: memberLabel(m, t) })),
+                    { value: UNASSIGNED, label: t('board.unassigned') },
+                  ]}
+                />
+              </fieldset>
+            </Field>
           )}
 
-          <OptionGroup
-            row
-            label={t('taskForm.recurrence')}
-            value={recurrence}
-            onChange={(v) => setRecurrence(v as Recurrence | '')}
-            options={RECURRENCES.map((r) => ({ value: r, label: t(`taskForm.recurrenceOption.${r}`) }))}
+          <Field stackOnMobile label={t('taskForm.priority')}>
+            <ToggleChips
+              label={t('taskForm.priority')}
+              value={priority}
+              onChange={setPriority}
+              options={PRIORITIES.map((p) => ({
+                value: p,
+                label: t(`taskForm.priorityOption.${p}`),
+                icon: <PriorityFlag priority={p} />,
+              }))}
+            />
+          </Field>
+
+          <Field stackOnMobile label={t('taskForm.duration')} top>
+            <DurationField label={t('taskForm.duration')} value={minutes} onChange={setMinutes} />
+          </Field>
+
+          <Field stackOnMobile label={t('taskForm.energy')}>
+            <ToggleChips
+              label={t('taskForm.energy')}
+              value={energy}
+              onChange={setEnergy}
+              options={ENERGIES.map((e) => ({ value: e, label: t(`taskForm.energyOption.${e}`) }))}
+            />
+          </Field>
+        </SheetProps>
+        {missingStart && <SheetError>{t('taskForm.startsOnRequired')}</SheetError>}
+        {badInterval && <SheetError>{t('taskForm.customIntervalInvalid', { max: MAX_CUSTOM_INTERVAL })}</SheetError>}
+
+        <section className={styles.notes}>
+          <NotesHeading />
+          <RichTextEditor
+            value={description}
+            onChange={setDescription}
+            placeholder={t('taskForm.descriptionPlaceholder')}
+            ariaLabel={t('taskForm.descriptionPlaceholder')}
           />
-          {custom && (
-            <div className={styles.row}>
-              <span className={styles.label}>{t('taskForm.customEvery')}</span>
-              <div className={styles.custom}>
-                <Input
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={MAX_CUSTOM_INTERVAL}
-                  className={styles.interval}
-                  aria-label={t('taskForm.customEvery')}
-                  value={interval}
-                  onChange={(e) => setInterval(e.target.value)}
-                />
-                <select
-                  className={styles.select}
-                  aria-label={t('taskForm.customEvery')}
-                  value={unit}
-                  onChange={(e) => setUnit(e.target.value as RecurrenceUnit)}
-                >
-                  {RECURRENCE_UNITS.map((u) => (
-                    <option key={u} value={u}>
-                      {t(`taskForm.customUnit.${u}`, { count: Number(interval) || 1 })}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
-          {recurrence && (
-            <label className={styles.row}>
-              <span className={styles.label}>{t('taskForm.recurrenceEnd')}</span>
-              <DateField value={recurrenceEnd} min={dueDate || undefined} onChange={setRecurrenceEnd} />
-            </label>
-          )}
-          {dueDate && (
-            <div className={styles.row}>
-              <span className={styles.label}>{t('taskForm.notify')}</span>
-              <div className={styles.custom}>
-                <Input
-                  type="time"
-                  className={styles.time}
-                  aria-label={t('taskForm.notifyTime')}
-                  value={notifyTime}
-                  disabled={notifyDays === ''}
-                  onChange={(e) => setNotifyTime(e.target.value)}
-                />
-                <select
-                  className={styles.select}
-                  aria-label={t('taskForm.notify')}
-                  value={notifyDays}
-                  onChange={(e) => setNotifyDays(e.target.value)}
-                >
-                  <option value="">{t('taskForm.notifyOff')}</option>
-                  {NOTIFY_DAYS_BEFORE.map((d) => (
-                    <option key={d} value={d}>
-                      {t('taskForm.notifyDaysBefore', { count: d })}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
-        </div>
-        {missingStart && <p className={styles.error}>{t('taskForm.startsOnRequired')}</p>}
-        {badInterval && (
-          <p className={styles.error}>{t('taskForm.customIntervalInvalid', { max: MAX_CUSTOM_INTERVAL })}</p>
-        )}
+        </section>
 
-        <RichTextEditor
-          value={description}
-          onChange={setDescription}
-          placeholder={t('taskForm.descriptionPlaceholder')}
-          ariaLabel={t('taskForm.descriptionPlaceholder')}
-        />
+        {failed && <SheetError>{t('taskForm.error')}</SheetError>}
+      </SheetBody>
 
-        {failed && <p className={styles.error}>{t('taskForm.error')}</p>}
-      </div>
-
-      <div className={styles.footer}>
-        {onDone ? (
-          <>
-            <Button type="button" variant="ghost" onClick={onClose}>
+      <SheetFooter
+        start={
+          isEdit ? (
+            <SheetDelete disabled={pending} onClick={remove}>
+              {t('taskForm.delete')}
+            </SheetDelete>
+          ) : (
+            <Button type="button" variant="ghost" onClick={onCancel}>
               {t('taskForm.cancel')}
             </Button>
-            <Button type="submit" variant="primary" disabled={blocked}>
-              {t('photoBatch.done')}
-            </Button>
-          </>
-        ) : recurrence ? (
-          isEdit ? (
-            <>
-              <Button type="submit" variant="primary" disabled={blocked}>
-                {t('taskForm.save')}
-              </Button>
-              <div className={styles.footerRight}>
-                <button
-                  type="button"
-                  className={styles.delete}
-                  disabled={pending}
-                  onClick={() => deleteTask.mutate(task.id, { onSuccess: onClose })}
-                >
-                  {t('taskForm.delete')}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <Button type="button" variant="ghost" onClick={onClose}>
-                {t('taskForm.cancel')}
-              </Button>
-              <Button type="submit" variant="primary" disabled={blocked}>
-                {t('taskForm.schedule')}
-              </Button>
-            </>
           )
+        }
+      >
+        {onDone ? (
+          <Button type="submit" variant="primary" disabled={blocked}>
+            {t('photoBatch.done')}
+          </Button>
         ) : isEdit ? (
           <>
+            <Button type="button" variant="ghost" onClick={onCancel}>
+              {t('taskForm.cancel')}
+            </Button>
             <Button type="submit" variant="primary" disabled={blocked}>
               {t('taskForm.save')}
             </Button>
-            <div className={styles.footerRight}>
-              <button
-                type="button"
-                className={styles.delete}
-                disabled={pending}
-                onClick={() => deleteTask.mutate(task.id, { onSuccess: onClose })}
-              >
-                {t('taskForm.delete')}
-              </button>
-              {task.status === 'done'
-                ? canActOn(task, board.shared, board.me?.userId) && (
-                    <Button type="button" variant="secondary" disabled={blocked} onClick={() => save('today')}>
-                      {t('taskForm.markNotDone')}
-                    </Button>
-                  )
-                : task.status !== 'backlog' && (
-                    <Tooltip text={dueToday && t('taskForm.backlogDueHint')}>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={blocked}
-                        aria-disabled={dueToday}
-                        onClick={toBacklog}
-                      >
-                        {t('taskForm.moveToBacklog')}
-                      </Button>
-                    </Tooltip>
-                  )}
-            </div>
+          </>
+        ) : recurrence ? (
+          <Button type="submit" variant="primary" disabled={blocked}>
+            {t('taskForm.schedule')}
+          </Button>
+        ) : dueLater ? (
+          <>
+            <Button type="button" variant="secondary" disabled={blocked} onClick={() => save('today')}>
+              {t('taskForm.addToToday')}
+            </Button>
+            {backlogButton('primary')}
           </>
         ) : (
           <>
-            <Button type="button" variant="ghost" onClick={onClose}>
-              {t('taskForm.cancel')}
+            {backlogButton('secondary')}
+            <Button type="submit" variant="primary" disabled={blocked}>
+              {t('taskForm.addToToday')}
             </Button>
-            <div className={styles.footerRight}>
-              <Tooltip text={dueToday && t('taskForm.backlogDueHint')}>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={blocked}
-                  aria-disabled={dueToday}
-                  onClick={toBacklog}
-                >
-                  {t('taskForm.addToBacklog')}
-                </Button>
-              </Tooltip>
-              <Button type="submit" variant="primary" disabled={blocked}>
-                {t('taskForm.addToToday')}
-              </Button>
-            </div>
           </>
         )}
-      </div>
+      </SheetFooter>
     </form>
   );
 }

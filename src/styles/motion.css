@@ -10,6 +10,7 @@
   --kf-fade-up: fade-up;
   --kf-pop-in: pop-in;
   --kf-sheet-up: sheet-up;
+  --kf-sheet-left: sheet-left;
   --kf-check-pop: check-pop;
   --kf-curdle-away: curdle-away;
 }
@@ -30,6 +31,12 @@
 @keyframes sheet-up {
   from {
     transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-left {
+  from {
+    transform: translateX(100%);
   }
 }
 

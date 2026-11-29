@@ -2,8 +2,22 @@ import type { Energy, Priority } from '../models';
 
 export const ENERGIES: Energy[] = ['low', 'medium', 'high'];
 
-/** Effort presets offered in the task form, in minutes. */
-export const EFFORT_MINUTES = [15, 60, 240];
+/** Duration presets offered in the task form, in minutes; anything else is a custom duration. */
+export const DURATION_PRESETS = [15, 30, 60, 120];
+
+/** The custom-duration stepper's step, in minutes. */
+export const DURATION_STEP = 15;
+
+/** Reads a typed duration — `75`, `75m`, `1h 15m`, `1.5h`, `2 год`, `20 хв` — as minutes; null if unreadable or zero. */
+export function parseDuration(text: string): number | null {
+  const s = text.trim().toLowerCase().replace(',', '.');
+  if (/^\d+$/.test(s)) return Number(s) || null;
+  const hours = /(\d+(?:\.\d+)?)\s*(?:h|год)/.exec(s);
+  const minutes = /(\d+)\s*(?:m|хв)/.exec(s);
+  if (!hours && !minutes) return null;
+  const total = Math.round((hours ? Number(hours[1]) * 60 : 0) + (minutes ? Number(minutes[1]) : 0));
+  return total > 0 ? total : null;
+}
 
 /** CSS-module class keys in `chipRamp.module.css` for each meta value. */
 export type ChipRampKey =

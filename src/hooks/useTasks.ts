@@ -4,6 +4,7 @@ import { peek } from '../components/ui';
 import { getActiveBoardId } from '../lib/activeBoard';
 import { bumpAdded, bumpDone, unbumpDone } from '../lib/samoyed';
 import { localDayAsUTC, localISODate, useLocalToday } from '../lib/dateUtils';
+import { occurrenceISO } from '../lib/recurrence';
 import type { Energy, Feeling, LifeAreaId, Priority, Recurrence, RecurrenceUnit, Task, TaskStatus } from '../models';
 
 /** Task changes also add entries to a shared board's activity feed. */
@@ -135,6 +136,16 @@ export function useResolveMissedOccurrence() {
       api.patch<Task>(`/tasks/${id}`, { resolveMissedAction: action }),
     onSuccess: () => invalidateTasks(queryClient),
   });
+}
+
+/** Ticks a task done or back to open — a repeating task only for `day`'s occurrence (the row checkbox and the sheet share this). */
+export function useSetTaskDone() {
+  const updateStatus = useUpdateTaskStatus();
+  const toggleOccurrence = useToggleOccurrence();
+  return (task: Task, done: boolean, day = new Date()) => {
+    if (task.recurrence) toggleOccurrence.mutate({ id: task.id, date: occurrenceISO(day), done });
+    else updateStatus.mutate({ id: task.id, status: done ? 'done' : 'today' });
+  };
 }
 
 export function useUpdateTaskStatus() {

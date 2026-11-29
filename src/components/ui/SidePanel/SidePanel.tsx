@@ -24,11 +24,30 @@ interface SidePanelProps {
   closeLabel?: string;
   /** Sits beside the close button. */
   headerAction?: ReactNode;
+  /** The content draws its own header (e.g. the task form's title field); `title` still names the panel. */
+  hideHeader?: boolean;
   children: ReactNode;
 }
 
-/** Non-modal panel that sits beside the page content (bottom-up sheet on mobile). Mount as a flex sibling of <main>. */
-export function SidePanel({ open, onClose, title, closeLabel = 'Close', headerAction, children }: SidePanelProps) {
+/** The panel's × button, for content that draws its own header (`hideHeader`). */
+export function PanelClose({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" className={styles.close} onClick={onClick} aria-label={label}>
+      ×
+    </button>
+  );
+}
+
+/** Slide-over sheet over the page with a scrim (bottom-up sheet on mobile). Mount once, e.g. beside <main>. */
+export function SidePanel({
+  open,
+  onClose,
+  title,
+  closeLabel = 'Close',
+  headerAction,
+  hideHeader = false,
+  children,
+}: SidePanelProps) {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -39,7 +58,7 @@ export function SidePanel({ open, onClose, title, closeLabel = 'Close', headerAc
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  // Stay mounted while the mobile sheet slides out, rendering the last content the panel had.
+  // Stay mounted while the sheet slides out, rendering the last content the panel had.
   const [mounted, setMounted] = useState(open);
   const lastChildren = useRef(children);
   if (open) lastChildren.current = children;
@@ -50,8 +69,7 @@ export function SidePanel({ open, onClose, title, closeLabel = 'Close', headerAc
       setDragY(0);
       return;
     }
-    const delay = window.matchMedia(MOBILE_QUERY).matches ? EXIT_MS : 0;
-    const timer = window.setTimeout(() => setMounted(false), delay);
+    const timer = window.setTimeout(() => setMounted(false), EXIT_MS);
     return () => window.clearTimeout(timer);
   }, [open]);
 
@@ -125,15 +143,15 @@ export function SidePanel({ open, onClose, title, closeLabel = 'Close', headerAc
         aria-label={title}
       >
         <span className={styles.handle} aria-hidden {...drag} />
-        <div className={styles.header} {...drag}>
-          <h3 className={styles.title}>{title}</h3>
-          <div className={styles.actions}>
-            {headerAction}
-            <button type="button" className={styles.close} onClick={onClose} aria-label={closeLabel}>
-              ×
-            </button>
+        {!hideHeader && (
+          <div className={styles.header} {...drag}>
+            <h3 className={styles.title}>{title}</h3>
+            <div className={styles.actions}>
+              {headerAction}
+              <PanelClose label={closeLabel} onClick={onClose} />
+            </div>
           </div>
-        </div>
+        )}
         <div className={styles.body}>{open ? children : lastChildren.current}</div>
       </aside>
     </>

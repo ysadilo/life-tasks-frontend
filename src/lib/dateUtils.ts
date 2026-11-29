@@ -19,6 +19,13 @@ export function startOfWeek(date: Date): Date {
   return d;
 }
 
+/** The weekend's Saturday: the coming one, or today when it is already the weekend. */
+export function weekendDay(date = new Date()): Date {
+  const day = startOfDay(date);
+  const weekday = day.getDay();
+  return weekday === 0 || weekday === 6 ? day : addDays(day, 6 - weekday);
+}
+
 export function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
@@ -111,4 +118,27 @@ export function dayMonthLabel(iso: string, locale: string): string {
     day: 'numeric',
     month: 'short',
   });
+}
+
+/** "today" / "yesterday", the weekday within the last week, else "12 Oct" — e.g. when a task was added. */
+export function relativeDayLabel(iso: string, locale: string, now = new Date()): string {
+  const days = Math.round((startOfDay(now).getTime() - startOfDay(new Date(iso)).getTime()) / 86_400_000);
+  if (days >= 0 && days <= 1) return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-days, 'day');
+  if (days > 1 && days < 7) return new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(new Date(iso));
+  return dayMonthLabel(iso, locale);
+}
+
+/** A task's day for reading: "Today, Wed 26 Aug" / "Tomorrow, …" / "Yesterday, …", else "Mon 31 Aug" (year added when not this year). */
+export function dueDayLabel(isoDay: string, locale: string, now = new Date()): string {
+  const date = new Date(isoDay.slice(0, 10) + 'T00:00:00');
+  const day = date.toLocaleDateString(locale.startsWith('en') ? 'en-GB' : locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(date.getFullYear() !== now.getFullYear() && { year: 'numeric' }),
+  });
+  const days = Math.round((date.getTime() - startOfDay(now).getTime()) / 86_400_000);
+  if (Math.abs(days) > 1) return day;
+  const word = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(days, 'day');
+  return `${word[0].toLocaleUpperCase(locale)}${word.slice(1)}, ${day}`;
 }
