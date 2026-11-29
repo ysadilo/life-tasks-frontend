@@ -45,7 +45,7 @@ interface DayColumnProps {
 
 function DayColumn({ day, entries, isToday, isPast }: DayColumnProps) {
   const { t, i18n } = useTranslation();
-  const [showRoutines, setShowRoutines] = useState(false);
+  const [showRoutines, setShowRoutines] = useState(true);
   const { tasks, routines } = splitDayEntries(entries);
 
   const chip = (entry: CalendarEntry) => (

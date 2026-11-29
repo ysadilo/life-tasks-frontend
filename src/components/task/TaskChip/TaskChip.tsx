@@ -3,6 +3,7 @@ import { useLifeAreaLookup } from '../../../hooks/useLifeAreas';
 import { lifeAreaColorVar } from '../../../lib/lifeAreas';
 import { isOverdue } from '../../../lib/taskDates';
 import type { Task } from '../../../models';
+import { RecurrenceIcon } from '../RecurrenceIcon';
 import styles from './TaskChip.module.css';
 
 interface TaskChipProps {
@@ -14,7 +15,7 @@ interface TaskChipProps {
   onClick?: () => void;
 }
 
-/** Calendar card (v7 week view): title, then the area dot and the time. */
+/** Calendar card (v7 week view): title, then the area dot, the time and a ↻ for routines. */
 export function TaskChip({ task, done: doneProp, time, onClick }: TaskChipProps) {
   const { t } = useTranslation();
   const areas = useLifeAreaLookup();
@@ -38,7 +39,8 @@ export function TaskChip({ task, done: doneProp, time, onClick }: TaskChipProps)
             role="img"
           />
         )}
-        {time ?? t('calendar.anyTime')}
+        <span className={styles.time}>{time ?? t('calendar.anyTime')}</span>
+        {task.recurrence && <RecurrenceIcon task={task} />}
       </span>
     </>
   );

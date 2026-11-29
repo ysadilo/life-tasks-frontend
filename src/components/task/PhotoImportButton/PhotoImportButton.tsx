@@ -37,13 +37,12 @@ export function PhotoImportButton({ presetDate }: { presetDate: string | null })
     <>
       <input ref={input} type="file" accept="image/*" hidden onChange={onPick} />
       <button type="button" className={styles.button} disabled={photo.isPending} onClick={() => input.current?.click()}>
-        <span className={styles.badge} aria-hidden>
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
-            <path d="M8 1.5c.4 3 1.9 4.6 5 5-3.1.4-4.6 2-5 5-.4-3-1.9-4.6-5-5 3.1-.4 4.6-2 5-5Z" fill="currentColor" />
-          </svg>
-        </span>
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="1.5" y="4" width="13" height="9.5" rx="2" stroke="currentColor" strokeWidth="1.4" />
+          <circle cx="8" cy="8.7" r="2.4" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M5.5 4l1-1.8h3l1 1.8" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>
         {photo.isPending ? t('photo.reading') : t('photo.button')}
-        <span className={styles.tag}>{t('photo.aiTag')}</span>
       </button>
     </>
   );
