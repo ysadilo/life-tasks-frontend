@@ -369,7 +369,7 @@
 }
 
 .manageCardCurrent {
-  background: var(--color-sidebar-bg);
+  background: var(--color-surface-muted);
   border-color: transparent;
 }
 

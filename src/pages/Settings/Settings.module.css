@@ -213,8 +213,10 @@
     display: block;
   }
 
+  /* One page background under header and cards, as in the design (cards on --color-bg). */
   .sections {
     overflow-y: visible;
+    background: transparent;
   }
 }
 
