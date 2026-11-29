@@ -60,9 +60,15 @@ export function LifeAreasManager() {
       <div className={styles.list}>
         {areas?.map((area) => (
           <div key={area.id} className={styles.row}>
-            <span className={styles.colorBar} style={{ background: lifeAreaColorVar(area.order) }} />
+            <span className={styles.dot} style={{ background: lifeAreaColorVar(area.order) }} />
             {editingId === area.id ? (
-              <>
+              <form
+                className={styles.renameForm}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  saveRename(area.id);
+                }}
+              >
                 <Input
                   autoFocus
                   className={styles.renameInput}
@@ -70,22 +76,26 @@ export function LifeAreasManager() {
                   onChange={(e) => setEditValue(e.target.value)}
                   onKeyDown={(e) => e.key === 'Escape' && setEditingId(null)}
                 />
-                <Button variant="primary" onClick={() => saveRename(area.id)} disabled={!editValue.trim()}>
+                <Button type="submit" variant="primary" disabled={!editValue.trim()}>
                   {t('lifeAreasModal.save')}
                 </Button>
-                <button type="button" className={styles.textButton} onClick={() => setEditingId(null)}>
+                <button type="button" className={styles.action} onClick={() => setEditingId(null)}>
                   {t('lifeAreasModal.cancel')}
                 </button>
-              </>
+              </form>
             ) : (
               <>
                 <span className={styles.name}>{area.name}</span>
                 <span className={styles.taskCount}>{t('lifeAreasModal.tasksCount', { count: area.taskCount })}</span>
                 <span className={styles.actions}>
-                  <button type="button" className={styles.button} onClick={() => startRename(area.id, area.name)}>
+                  <button type="button" className={styles.action} onClick={() => startRename(area.id, area.name)}>
                     {t('lifeAreasModal.rename')}
                   </button>
-                  <button type="button" className={styles.textButton} onClick={() => deleteArea.mutate(area.id)}>
+                  <button
+                    type="button"
+                    className={[styles.action, styles.danger].join(' ')}
+                    onClick={() => deleteArea.mutate(area.id)}
+                  >
                     {t('lifeAreasModal.delete')}
                   </button>
                 </span>
@@ -95,27 +105,25 @@ export function LifeAreasManager() {
         ))}
       </div>
 
-      <form className={styles.addBox} onSubmit={onAdd}>
-        <span className={styles.addLabel}>{t('lifeAreasModal.addLabel')}</span>
-        <div className={styles.addRow}>
+      <form className={styles.addRow} onSubmit={onAdd}>
+        <span className={styles.addField}>
+          {/* The colour the new area will get: colours are assigned in order. */}
+          <span className={styles.addDot} style={{ background: lifeAreaColorVar(count) }} aria-hidden />
           <Input
+            className={styles.addInput}
             placeholder={t('lifeAreasModal.addPlaceholder')}
+            aria-label={t('lifeAreasModal.addPlaceholder')}
             value={newName}
             disabled={atLimit}
             onChange={(e) => setNewName(e.target.value)}
           />
-          <Button type="submit" variant="primary" disabled={atLimit || !newName.trim() || createArea.isPending}>
-            {t('lifeAreasModal.add')}
-          </Button>
-        </div>
-        <div className={styles.nextColor}>
-          <span>{t('lifeAreasModal.nextColor')}</span>
-          <span className={styles.swatch} style={{ background: lifeAreaColorVar(count) }} />
-          <span>{t('lifeAreasModal.nextColorHint')}</span>
-        </div>
+        </span>
+        <Button type="submit" disabled={atLimit || !newName.trim() || createArea.isPending}>
+          {t('lifeAreasModal.add')}
+        </Button>
       </form>
 
-      <p className={styles.footnote}>{t('lifeAreasModal.limitNote', { max: MAX_LIFE_AREAS })}</p>
+      {atLimit && <p className={styles.footnote}>{t('lifeAreasModal.limitNote', { max: MAX_LIFE_AREAS })}</p>}
     </div>
   );
 }

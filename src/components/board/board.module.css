@@ -200,17 +200,6 @@
   text-decoration: underline;
 }
 
-.inviteForm {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.inviteForm > input {
-  flex: 1;
-  min-width: 0;
-}
-
 .member {
   display: flex;
   align-items: center;
@@ -344,43 +333,6 @@
   box-shadow: 0 0 0 3px var(--color-focus-halo);
 }
 
-.manager {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: flex-start;
-}
-
-.notifyRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  align-self: stretch;
-}
-
-.notifyTitle {
-  font: 600 14px/1.3 var(--font-sans);
-}
-
-.notifyHint {
-  font: 400 13px/1.4 var(--font-sans);
-  color: var(--color-text-muted);
-}
-
-.manageCardCurrent {
-  background: var(--color-surface-muted);
-  border-color: transparent;
-}
-
-.currentPill {
-  font: 600 11px/1 var(--font-sans);
-  color: var(--color-success-text);
-  background: var(--color-success-bg);
-  border-radius: var(--radius-pill);
-  padding: 4px 8px;
-}
-
 .manageActions {
   display: flex;
   flex-wrap: wrap;
@@ -398,33 +350,6 @@
   .manageActions {
     padding-left: 0;
   }
-}
-
-.manageActions .inviteForm {
-  flex: 1;
-}
-
-.manageCard {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 14px;
-}
-
-.manageHeader {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-
-.manageMembers {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-left: 43px;
 }
 
 .dangerButton {

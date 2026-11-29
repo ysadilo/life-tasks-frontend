@@ -9,7 +9,7 @@ import Today from './pages/Today';
 import Triage from './pages/Triage';
 import CalendarPage from './pages/Calendar';
 import Dashboard from './pages/Dashboard';
-import Settings, { AgentsPage } from './pages/Settings';
+import Settings, { AgentsPage, BoardsPage, LifeAreasPage } from './pages/Settings';
 import InvitePage from './pages/Invite';
 import AgentConnectPage from './pages/AgentConnect';
 
@@ -37,6 +37,8 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/settings/agents" element={<AgentsPage />} />
+          <Route path="/settings/life-areas" element={<LifeAreasPage />} />
+          <Route path="/settings/boards" element={<BoardsPage />} />
         </Route>
       </Route>
     </Routes>
