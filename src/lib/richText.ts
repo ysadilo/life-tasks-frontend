@@ -29,3 +29,10 @@ export function htmlToText(html: string): string {
 export function isBlankHtml(html: string): boolean {
   return htmlToText(html) === '';
 }
+
+/** Ticked / total items across the notes' checklists; null when there is no checklist. */
+export function checklistProgress(html: string): { done: number; total: number } | null {
+  const items = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('ul[data-checklist] > li');
+  if (items.length === 0) return null;
+  return { done: [...items].filter((li) => li.hasAttribute('data-checked')).length, total: items.length };
+}

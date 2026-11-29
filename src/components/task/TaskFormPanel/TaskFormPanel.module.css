@@ -5,81 +5,148 @@
   flex-direction: column;
 }
 
-.fields {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 22px;
+.titleInput {
+  width: 100%;
+  min-width: 0;
+  /* Horizontal padding keeps the focus halo off the text; the negative margin keeps the text aligned. */
+  padding: 4px 8px;
+  margin: -4px -8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: 700 24px/1.2 var(--font-sans);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
 }
 
-.titleInput {
-  /* Horizontal padding keeps the focus halo off the text; the negative margin keeps the text aligned. */
-  padding: 6px 12px;
-  margin: 0 -12px;
-  border: none;
-  background: transparent;
-  font: 700 22px/1.25 var(--font-sans);
-  letter-spacing: -0.02em;
+.titleInput::placeholder {
+  color: var(--color-text-faint);
 }
 
 .titleInput:focus {
   outline: none;
+  box-shadow: 0 0 0 3px var(--color-focus-halo);
 }
 
-.props {
+.fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+/* Date: "Pick…" chip with the native date input hidden under it. */
+.pick {
+  position: relative;
+  display: inline-flex;
+}
+
+.pickInput {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Duration: presets, then the custom stepper under them. */
+.stack {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 96px 1fr;
-  align-items: center;
   gap: 10px;
-  min-height: 32px;
+  min-width: 0;
 }
 
-.label {
-  font: 500 13px/1 var(--font-sans);
-  color: var(--color-text-muted);
-}
-
-.custom {
+.stepper {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.interval {
-  width: 80px;
+.stepBtn {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 500 18px/1 var(--font-sans);
+  cursor: pointer;
 }
 
-/* Native time input dressed like .select: bell on the left (mockup), chevron on the right.
+.stepBtn:hover:not(:disabled) {
+  background: var(--color-hover-bg);
+  border-color: var(--color-border-strong);
+}
+
+.stepBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.stepValue {
+  width: 110px;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 2px solid var(--color-accent-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 600 14px/1 var(--font-sans);
+  text-align: center;
+}
+
+.stepValue:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-focus-halo);
+}
+
+.hint {
+  font: 400 13px/1.3 var(--font-sans);
+  color: var(--color-text-muted);
+}
+
+.interval {
+  width: 80px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  font: 500 14px/1 var(--font-sans);
+}
+
+.endDate {
+  width: 170px;
+  height: 34px;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-radius: var(--radius-sm);
+  font: 500 14px/1 var(--font-sans);
+}
+
+/* Native time input dressed like a SelectChip, with the bell on the left (v7).
    Input opens the picker on any click, so Chrome's own clock icon is hidden. */
 .time {
-  --bell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.4'%3E%3Cpath d='M4 11.5V7.5a4 4 0 0 1 8 0v4l1 1H3l1-1Z' stroke-linejoin='round'/%3E%3Cpath d='M6.5 14h3' stroke-linecap='round'/%3E%3C/svg%3E");
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  width: 132px;
-  padding: 8px 36px 8px 34px;
+  --bell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 16 16' fill='none' stroke='%23353b3f' stroke-width='1.4'%3E%3Cpath d='M4 11.5V7.5a4 4 0 0 1 8 0v4l1 1H3l1-1Z' stroke-linejoin='round'/%3E%3Cpath d='M6.5 14h3' stroke-linecap='round'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23737b80'/%3E%3C/svg%3E");
+  width: 128px;
+  height: 34px;
+  padding: 0 30px 0 32px;
+  border-radius: var(--radius-sm);
   background:
     var(--bell) no-repeat left 12px center,
     var(--chevron) no-repeat right 12px center,
     var(--color-surface);
+  font: 500 14px/1 var(--font-sans);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-}
-
-/* Input's own :disabled rule resets the background; keep the icons, dimmed. */
-.time:disabled {
-  background:
-    var(--bell) no-repeat left 12px center,
-    var(--chevron) no-repeat right 12px center,
-    var(--color-hover-bg);
-  opacity: 0.6;
 }
 
 .time::-webkit-calendar-picker-indicator {
@@ -98,59 +165,8 @@
   border-radius: 3px;
 }
 
-.select {
-  appearance: none;
-  padding: 8px 40px 8px 12px;
-  background: var(--color-surface)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")
-    no-repeat right 12px center;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-input);
-  font: 400 13px/1 var(--font-sans);
-  color: var(--color-text);
-}
-
-.select:focus {
-  outline: 2px solid var(--color-accent-border);
-  outline-offset: 1px;
-}
-
-.error {
-  margin: 0;
-  font: 500 13px/1.4 var(--font-sans);
-  color: var(--color-danger-text);
-}
-
-.footer {
+.notes {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 10px;
-  padding: 16px 22px 18px;
-  border-top: 1px solid var(--color-border-subtle);
-  background: var(--color-surface-muted);
-}
-
-.footerRight {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.delete {
-  border: none;
-  background: transparent;
-  padding: 10px 13px;
-  font: 500 13px/1 var(--font-sans);
-  color: var(--color-danger-text);
-  cursor: pointer;
-}
-
-.delete:disabled {
-  opacity: 0.55;
-  cursor: default;
 }
