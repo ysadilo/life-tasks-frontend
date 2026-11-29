@@ -417,7 +417,12 @@
     "reading": "Reading…",
     "error": "Couldn't read that photo. Try a clearer one.",
     "busy": "The AI service is busy right now. Try again in a minute.",
-    "empty": "Nothing readable found in that photo."
+    "empty": "Nothing readable found in that photo.",
+    "read": "Read photo",
+    "replace": "Replace",
+    "hintLabel": "Anything AI should know? (optional)",
+    "hintPlaceholder": "e.g. split groceries by store, or one task per item",
+    "notStored": "Photo is read, then discarded. Never stored."
   },
   "photoBatch": {
     "title": "New tasks · {{count}}",

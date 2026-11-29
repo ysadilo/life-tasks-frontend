@@ -20,9 +20,10 @@ interface PhotoDraft {
 /** Reads a photo into task drafts for the New task form; nothing is created or stored. */
 export function usePhotoImport() {
   return useMutation({
-    mutationFn: async (file: File): Promise<TaskDraft[]> => {
+    mutationFn: async ({ file, hint }: { file: File; hint?: string }): Promise<TaskDraft[]> => {
       const form = new FormData();
       form.append('photo', await resizeImage(file), 'photo.jpg');
+      if (hint?.trim()) form.append('hint', hint.trim());
       const { tasks } = await api.postForm<{ tasks: PhotoDraft[] }>(`/tasks/from-photo?today=${localISODate()}`, form);
       return tasks.map(({ estimatedMinutes, ...draft }) => ({ ...draft, minutes: estimatedMinutes }));
     },
