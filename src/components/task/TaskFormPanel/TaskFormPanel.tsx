@@ -281,8 +281,8 @@ function TaskForm({
       <SheetHead
         title={
           <input
-            // Only a new task jumps into typing; editing one keeps the phone keyboard down until a field is tapped.
-            autoFocus={!isEdit}
+            // Only a new task jumps into typing; editing one (a saved task or a photo-batch row) keeps the phone keyboard down until a field is tapped.
+            autoFocus={!isEdit && !onDone}
             className={styles.titleInput}
             aria-label={t('taskForm.titlePlaceholder')}
             placeholder={t('taskForm.titlePlaceholder')}
