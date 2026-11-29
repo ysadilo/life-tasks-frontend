@@ -1,4 +1,4 @@
-import { useRef, useState, type RefObject } from 'react';
+import { useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useOutsideClick } from '../../../hooks/useOutsideClick';
 import styles from './MenuButton.module.css';
 
@@ -7,6 +7,12 @@ export interface MenuItem {
   onSelect: () => void;
   /** Destructive action (e.g. Delete): shown in the danger colour. */
   danger?: boolean;
+  /** Second line under the label, e.g. what the action affects. */
+  hint?: string;
+  /** 16px icon before the label. */
+  icon?: ReactNode;
+  /** Draws a divider above this item. */
+  separated?: boolean;
 }
 
 interface MenuButtonProps {
@@ -59,21 +65,29 @@ function Menu({
   onClose: () => void;
 }) {
   useOutsideClick(anchor, onClose);
+  // Once any item has an icon, every item keeps the icon slot so the labels line up.
+  const withIcons = items.some((item) => item.icon);
   return (
     <div role="menu" className={styles.menu}>
       {items.map((item) => (
-        <button
-          key={item.label}
-          type="button"
-          role="menuitem"
-          className={[styles.item, item.danger ? styles.danger : ''].filter(Boolean).join(' ')}
-          onClick={() => {
-            onClose();
-            item.onSelect();
-          }}
-        >
-          {item.label}
-        </button>
+        <div key={item.label} className={styles.itemWrap}>
+          {item.separated && <span className={styles.divider} aria-hidden />}
+          <button
+            type="button"
+            role="menuitem"
+            className={[styles.item, item.danger ? styles.danger : ''].filter(Boolean).join(' ')}
+            onClick={() => {
+              onClose();
+              item.onSelect();
+            }}
+          >
+            {withIcons && <span className={styles.icon}>{item.icon}</span>}
+            <span className={styles.text}>
+              {item.label}
+              {item.hint && <span className={styles.hint}>{item.hint}</span>}
+            </span>
+          </button>
+        </div>
       ))}
     </div>
   );

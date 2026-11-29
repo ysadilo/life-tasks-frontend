@@ -26,6 +26,8 @@ interface SidePanelProps {
   headerAction?: ReactNode;
   /** The content draws its own header (e.g. the task form's title field); `title` still names the panel. */
   hideHeader?: boolean;
+  /** On phones, size the sheet to its content (e.g. a short list of actions) instead of nearly full height. */
+  fit?: boolean;
   children: ReactNode;
 }
 
@@ -46,6 +48,7 @@ export function SidePanel({
   closeLabel = 'Close',
   headerAction,
   hideHeader = false,
+  fit = false,
   children,
 }: SidePanelProps) {
   useEffect(() => {
@@ -134,7 +137,7 @@ export function SidePanel({
       />
       <aside
         ref={panelRef}
-        className={[styles.panel, open ? '' : styles.leaving].join(' ')}
+        className={[styles.panel, fit ? styles.fit : '', open ? '' : styles.leaving].filter(Boolean).join(' ')}
         style={
           dragY
             ? { transform: `translateY(${dragY}px)`, transition: dragStart.current == null ? undefined : 'none' }

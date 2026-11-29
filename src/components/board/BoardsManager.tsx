@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   useActiveBoard,
@@ -12,22 +12,30 @@ import {
   useClearBoardCover,
   useRevokeInvite,
 } from '../../hooks/useBoards';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import { Button } from '../ui/Button';
-import { FilePickButton } from '../ui/FilePickButton';
 import { Input } from '../ui/Input';
 import { Switch } from '../ui/Switch';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { MenuButton, type MenuItem } from '../ui/MenuButton';
+import { SidePanel } from '../ui/SidePanel';
 import { toast } from '../ui/Toast';
 import { useBoardMuted } from '../../hooks/useBoardMutes';
-import { useNotificationsSwitch } from '../../hooks/usePushNotifications';
 import { BoardTile, MemberAvatar } from './BoardTile';
+import { DeleteIcon, MuteIcon, PictureIcon, RenameIcon } from './BoardActionIcons';
 import { inviteModal } from './inviteModalStore';
 import { newBoardModal } from './newBoardModalStore';
 import type { Board } from '../../models';
-import styles from './board.module.css';
+import boardStyles from './board.module.css';
+import styles from './BoardsManager.module.css';
 
-function BoardCard({ board, canDelete }: { board: Board; canDelete: boolean }) {
+/** A menu action; `toggle` makes it an on/off row with a switch in the phone sheet. */
+type BoardAction = MenuItem & { toggle?: { on: boolean; label: string } };
+
+/** One board as a row (v7): tile, name, Current or Switch, and a "⋯" with its actions. */
+function BoardRow({ board, canDelete }: { board: Board; canDelete: boolean }) {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
   const rename = useRenameBoard();
   const remove = useDeleteBoard();
   const setCover = useSetBoardCover();
@@ -37,27 +45,14 @@ function BoardCard({ board, canDelete }: { board: Board; canDelete: boolean }) {
   const revoke = useRevokeInvite();
   const active = useActiveBoard();
   const switchBoard = useSwitchBoard();
+  const { muted, setMuted } = useBoardMuted(board.id);
   const current = active?.id === board.id;
-  const [open, setOpen] = useState(false);
+  const owner = board.role === 'owner';
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(board.name);
-  const owner = board.role === 'owner';
-  const { muted, setMuted } = useBoardMuted(board.id);
-
-  const saveName = () => {
-    const trimmed = name.trim();
-    if (!trimmed || trimmed === board.name) return setEditing(false);
-    rename.mutate(
-      { id: board.id, name: trimmed },
-      {
-        onSuccess: () => {
-          setEditing(false);
-          toast.show(t('board.renamed'));
-        },
-        onError: () => toast.show(t('board.actionFailed')),
-      }
-    );
-  };
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [showMembers, setShowMembers] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
 
   const [pending, setPending] = useState<{ message: string; confirmLabel: string; run: () => void } | null>(null);
   const confirmThen = (message: string, confirmLabel: string, run: () => void) =>
@@ -68,126 +63,154 @@ function BoardCard({ board, canDelete }: { board: Board; canDelete: boolean }) {
     onError: () => toast.show(t('board.actionFailed')),
   });
 
+  const saveName = () => {
+    const trimmed = name.trim();
+    if (!trimmed || trimmed === board.name) return setEditing(false);
+    rename.mutate(
+      { id: board.id, name: trimmed },
+      { ...notify(t('board.renamed')), onSettled: () => setEditing(false) }
+    );
+  };
+
+  const meta = board.shared ? t('board.membersCount', { count: board.members.length }) : t('board.personal');
+
+  const actions = (
+    [
+      // Phones have no Switch button in the row, so switching lives in the sheet.
+      isMobile && !current && { label: t('board.switchTo'), onSelect: () => switchBoard(board.id) },
+      owner && {
+        label: t('board.rename'),
+        icon: <RenameIcon />,
+        onSelect: () => {
+          setName(board.name);
+          setEditing(true);
+        },
+      },
+      owner && {
+        label: t(board.coverKey ? 'board.changePicture' : 'board.addPicture'),
+        hint: t('board.pictureHint'),
+        icon: <PictureIcon />,
+        onSelect: () => picker.current?.click(),
+      },
+      owner &&
+        board.coverKey && {
+          label: t('board.removePicture'),
+          onSelect: () => clearCover.mutate(board.id, notify(t('board.coverRemoved'))),
+        },
+      // Muting also silences task reminders, so personal boards get it too.
+      {
+        label: t(muted ? 'board.notify.unmute' : 'board.notify.mute'),
+        hint: t('board.muteHint'),
+        icon: <MuteIcon />,
+        toggle: { on: muted, label: t('board.notify.mute') },
+        onSelect: () => setMuted(!muted),
+      },
+      board.shared && { label: t('board.members'), onSelect: () => setShowMembers((v) => !v) },
+      owner && board.shared && { label: t('board.invitePeople'), onSelect: () => inviteModal.open(board.id) },
+      owner &&
+        canDelete && {
+          label: t('board.deleteBoard'),
+          hint: board.shared ? t('board.deleteHint') : undefined,
+          icon: <DeleteIcon />,
+          danger: true,
+          separated: true,
+          onSelect: () =>
+            confirmThen(t('board.deleteConfirm', { name: board.name }), t('board.delete'), () =>
+              remove.mutate(board.id, notify(t('board.deleted', { name: board.name })))
+            ),
+        },
+      !owner && {
+        label: t('board.leave'),
+        danger: true,
+        separated: true,
+        onSelect: () =>
+          confirmThen(t('board.leaveConfirm', { name: board.name }), t('board.leave'), () =>
+            leave.mutate(board.id, notify(t('board.left', { name: board.name })))
+          ),
+      },
+    ] as (BoardAction | false | undefined | null | '')[]
+  ).filter((a): a is BoardAction => !!a);
+
   return (
-    <div className={[styles.manageCard, current ? styles.manageCardCurrent : ''].filter(Boolean).join(' ')}>
-      <div className={styles.manageHeader}>
-        <BoardTile id={board.id} name={board.name} coverKey={board.coverKey} />
-        <span className={styles.rowText}>
-          <span className={styles.rowName}>{board.name}</span>
-          <span className={styles.rowMeta}>
-            {board.shared ? t('board.sharedMeta', { count: board.members.length }) : t('board.personal')} ·{' '}
-            {t(`board.role.${board.role}`)}
-          </span>
-        </span>
-        {current ? (
-          <span className={styles.currentPill}>{t('board.current')}</span>
+    <div className={styles.item}>
+      <div className={styles.row}>
+        <BoardTile id={board.id} name={board.name} coverKey={board.coverKey} className={styles.tile} />
+        {editing ? (
+          <form
+            className={styles.renameForm}
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveName();
+            }}
+          >
+            <Input
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
+            />
+            <Button type="submit" variant="primary" disabled={!name.trim() || rename.isPending}>
+              {t('board.save')}
+            </Button>
+          </form>
         ) : (
-          <button type="button" className={styles.linkButton} onClick={() => switchBoard(board.id)}>
-            {t('board.switch')}
-          </button>
+          <span className={styles.text}>
+            <span className={styles.name}>{board.name}</span>
+            <span className={styles.meta}>{isMobile && current ? `${meta} · ${t('board.currentMeta')}` : meta}</span>
+          </span>
         )}
-        <button type="button" className={styles.linkButton} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-          {t('board.manage')}
-        </button>
+        {!isMobile &&
+          !editing &&
+          (current ? (
+            <span className={styles.current}>{t('board.current')}</span>
+          ) : (
+            <Button className={styles.switch} onClick={() => switchBoard(board.id)}>
+              {t('board.switch')}
+            </Button>
+          ))}
+        {isMobile ? (
+          <button
+            type="button"
+            className={styles.more}
+            aria-label={t('board.moreActions', { name: board.name })}
+            aria-haspopup="dialog"
+            onClick={() => setSheetOpen(true)}
+          >
+            <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden>
+              <circle cx="3.5" cy="8" r="1.3" fill="currentColor" />
+              <circle cx="8" cy="8" r="1.3" fill="currentColor" />
+              <circle cx="12.5" cy="8" r="1.3" fill="currentColor" />
+            </svg>
+          </button>
+        ) : (
+          <MenuButton label={t('board.moreActions', { name: board.name })} items={actions} />
+        )}
+        <input
+          ref={picker}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) setCover.mutate({ id: board.id, file }, notify(t('board.coverUpdated')));
+          }}
+        />
       </div>
 
-      {open && (
-        <div className={styles.manageActions}>
-          {editing ? (
-            <form
-              className={styles.inviteForm}
-              onSubmit={(e) => {
-                e.preventDefault();
-                saveName();
-              }}
-            >
-              <Input
-                autoFocus
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
-              />
-              <Button type="submit" variant="primary" disabled={!name.trim() || rename.isPending}>
-                {t('board.save')}
-              </Button>
-            </form>
-          ) : (
-            owner && (
-              <button type="button" className={styles.linkButton} onClick={() => setEditing(true)}>
-                {t('board.rename')}
-              </button>
-            )
-          )}
-          {owner && (
-            <>
-              <FilePickButton
-                disabled={setCover.isPending}
-                onFile={(file) => setCover.mutate({ id: board.id, file }, notify(t('board.coverUpdated')))}
-              >
-                {t(board.coverKey ? 'board.changePicture' : 'board.addPicture')}
-              </FilePickButton>
-              {board.coverKey && (
-                <button
-                  type="button"
-                  className={styles.linkButton}
-                  onClick={() => clearCover.mutate(board.id, notify(t('board.coverRemoved')))}
-                >
-                  {t('board.removePicture')}
-                </button>
-              )}
-            </>
-          )}
-          {/* Muting also silences task reminders, so personal boards get it too. */}
-          <button type="button" className={styles.linkButton} onClick={() => setMuted(!muted)}>
-            {t(muted ? 'board.notify.unmute' : 'board.notify.mute')}
-          </button>
-          {owner && board.shared && (
-            <button type="button" className={styles.linkButton} onClick={() => inviteModal.open(board.id)}>
-              {t('board.invitePeople')}
-            </button>
-          )}
-          {owner && canDelete && (
-            <button
-              type="button"
-              className={styles.dangerButton}
-              onClick={() =>
-                confirmThen(t('board.deleteConfirm', { name: board.name }), t('board.delete'), () =>
-                  remove.mutate(board.id, notify(t('board.deleted', { name: board.name })))
-                )
-              }
-            >
-              {t('board.delete')}
-            </button>
-          )}
-          {!owner && (
-            <button
-              type="button"
-              className={styles.dangerButton}
-              onClick={() =>
-                confirmThen(t('board.leaveConfirm', { name: board.name }), t('board.leave'), () =>
-                  leave.mutate(board.id, notify(t('board.left', { name: board.name })))
-                )
-              }
-            >
-              {t('board.leave')}
-            </button>
-          )}
-        </div>
-      )}
-
-      {open && board.shared && (
-        <div className={styles.manageMembers}>
+      {showMembers && board.shared && (
+        <div className={styles.members}>
           {board.members.map((m) => (
-            <div key={m.userId} className={styles.member}>
+            <div key={m.userId} className={boardStyles.member}>
               <MemberAvatar email={m.email} avatarKey={m.avatarKey} />
-              <span className={styles.rowText}>
-                <span className={styles.memberName}>{m.email}</span>
-                <span className={styles.rowMeta}>{t(`board.role.${m.role}`)}</span>
+              <span className={boardStyles.rowText}>
+                <span className={boardStyles.memberName}>{m.email}</span>
+                <span className={boardStyles.rowMeta}>{t(`board.role.${m.role}`)}</span>
               </span>
               {owner && !m.isMe && (
                 <button
                   type="button"
-                  className={styles.dangerButton}
+                  className={boardStyles.dangerButton}
                   onClick={() =>
                     confirmThen(t('board.removeMemberConfirm', { email: m.email }), t('board.remove'), () =>
                       removeMember.mutate(
@@ -203,15 +226,15 @@ function BoardCard({ board, canDelete }: { board: Board; canDelete: boolean }) {
             </div>
           ))}
           {(board.invites ?? []).map((invite) => (
-            <div key={invite.id} className={styles.member}>
+            <div key={invite.id} className={boardStyles.member}>
               <MemberAvatar email={invite.email} />
-              <span className={styles.rowText}>
-                <span className={styles.memberName}>{invite.email}</span>
-                <span className={styles.rowMeta}>{t('board.invitePending')}</span>
+              <span className={boardStyles.rowText}>
+                <span className={boardStyles.memberName}>{invite.email}</span>
+                <span className={boardStyles.rowMeta}>{t('board.invitePending')}</span>
               </span>
               <button
                 type="button"
-                className={styles.dangerButton}
+                className={boardStyles.dangerButton}
                 onClick={() =>
                   revoke.mutate(
                     { boardId: board.id, inviteId: invite.id },
@@ -224,6 +247,51 @@ function BoardCard({ board, canDelete }: { board: Board; canDelete: boolean }) {
             </div>
           ))}
         </div>
+      )}
+
+      {isMobile && (
+        <SidePanel open={sheetOpen} onClose={() => setSheetOpen(false)} title={board.name} hideHeader fit>
+          <div className={styles.sheet}>
+            <div className={styles.sheetHeader}>
+              <BoardTile id={board.id} name={board.name} coverKey={board.coverKey} className={styles.sheetTile} />
+              <span className={styles.text}>
+                <span className={styles.sheetName}>{board.name}</span>
+                <span className={styles.meta}>{owner ? `${meta} · ${t('board.ownerMeta')}` : meta}</span>
+              </span>
+            </div>
+            <div>
+              {actions.map((action) =>
+                action.toggle ? (
+                  <div key={action.label} className={styles.sheetRow}>
+                    <span className={styles.text}>
+                      <span className={styles.sheetLabel}>{action.toggle.label}</span>
+                      {action.hint && <span className={styles.meta}>{action.hint}</span>}
+                    </span>
+                    <Switch checked={action.toggle.on} onChange={action.onSelect} label={action.toggle.label} />
+                  </div>
+                ) : (
+                  <button
+                    key={action.label}
+                    type="button"
+                    className={[styles.sheetRow, action.danger ? styles.danger : ''].filter(Boolean).join(' ')}
+                    onClick={() => {
+                      setSheetOpen(false);
+                      action.onSelect();
+                    }}
+                  >
+                    <span className={styles.text}>
+                      <span className={styles.sheetLabel}>{action.label}</span>
+                      {action.hint && <span className={styles.meta}>{action.hint}</span>}
+                    </span>
+                  </button>
+                )
+              )}
+            </div>
+            <button type="button" className={styles.cancel} onClick={() => setSheetOpen(false)}>
+              {t('board.cancel')}
+            </button>
+          </div>
+        </SidePanel>
       )}
 
       <ConfirmDialog
@@ -242,33 +310,20 @@ function BoardCard({ board, canDelete }: { board: Board; canDelete: boolean }) {
   );
 }
 
-/** Settings card: rename, delete or leave boards, and manage who is on shared ones. */
+/** Settings › Boards: switch, rename, picture, mute, delete or leave, and members of shared boards. */
 export function BoardsManager() {
   const { t } = useTranslation();
   const { data: boards } = useBoards();
   const ownedCount = boards?.filter((b) => b.role === 'owner').length ?? 0;
-  const push = useNotificationsSwitch();
 
   return (
-    <div className={styles.manager}>
-      {push.available && (
-        <div className={styles.notifyRow}>
-          <div>
-            <div className={styles.notifyTitle}>{t('board.notify.all')}</div>
-            <div className={styles.notifyHint}>{t(push.blocked ? 'board.notify.blocked' : 'board.notify.allHint')}</div>
-          </div>
-          <Switch
-            checked={push.on}
-            onChange={push.setOn}
-            disabled={push.pending || (push.blocked && !push.on)}
-            label={t('board.notify.all')}
-          />
-        </div>
-      )}
+    <div>
       {boards?.map((board) => (
-        <BoardCard key={board.id} board={board} canDelete={ownedCount > 1} />
+        <BoardRow key={board.id} board={board} canDelete={ownedCount > 1} />
       ))}
-      <Button onClick={newBoardModal.open}>{t('board.newBoard')}</Button>
+      <button type="button" className={styles.newBoard} onClick={newBoardModal.open}>
+        {t('board.newBoard')}
+      </button>
     </div>
   );
 }
