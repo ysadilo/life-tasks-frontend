@@ -46,3 +46,11 @@
   color: var(--color-text-faint);
   white-space: nowrap;
 }
+
+/* Check-in saved: filled pill so it reads as done; still clickable to edit. */
+.row .reflected,
+.row .reflected:hover {
+  color: var(--color-success-text);
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+}

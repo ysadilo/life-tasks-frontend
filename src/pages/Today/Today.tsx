@@ -383,6 +383,7 @@ export default function Today() {
                   onToggle={canActOn(task, shared, me?.userId) ? () => toggle(task, false) : undefined}
                   onOpen={() => taskForm.openView(task)}
                   onReflect={canActOn(task, shared, me?.userId) ? () => setReflecting(task) : undefined}
+                  reflected={hasCheckin(withTodaysCheckin(task, today))}
                 />
               ))}
             </>
@@ -405,6 +406,10 @@ export default function Today() {
 
 function dateLabel(day: Date, locale: string, weekday: 'long' | 'short'): string {
   return day.toLocaleDateString(locale, { weekday, day: 'numeric', month: 'long' });
+}
+
+function hasCheckin(task: Task): boolean {
+  return task.feeling != null || task.actualMinutes != null;
 }
 
 /** A recurring series carries one check-in per day; show today's in the shape the modal reads. */

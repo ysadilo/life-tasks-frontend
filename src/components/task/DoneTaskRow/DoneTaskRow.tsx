@@ -16,6 +16,8 @@ interface DoneTaskRowProps {
   onOpen?: () => void;
   /** Shows a Reflect pill that opens the check-in for this finished task. */
   onReflect?: () => void;
+  /** The task already has a check-in: the Reflect pill shows as done. */
+  reflected?: boolean;
 }
 
 function formatTime(iso: string | null | undefined): string | null {
@@ -25,7 +27,7 @@ function formatTime(iso: string | null | undefined): string | null {
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-export function DoneTaskRow({ task, onToggle, onOpen, onReflect }: DoneTaskRowProps) {
+export function DoneTaskRow({ task, onToggle, onOpen, onReflect, reflected }: DoneTaskRowProps) {
   const { t } = useTranslation();
   const time = formatTime(task.completedAt);
   // Read-only: who it was assigned to (shared boards only); reassigning happens on open tasks.
@@ -48,7 +50,11 @@ export function DoneTaskRow({ task, onToggle, onOpen, onReflect }: DoneTaskRowPr
       {task.completedVia && <Chip variant="info">{t('agents.doneBy', { name: task.completedVia })}</Chip>}
       {assignee && <MemberAvatar email={assignee.email} avatarKey={assignee.avatarKey} />}
       {time && <span className={styles.time}>{time}</span>}
-      {onReflect && <PillButton onClick={onReflect}>{t('task.reflect')}</PillButton>}
+      {onReflect && (
+        <PillButton className={reflected ? styles.reflected : undefined} onClick={onReflect}>
+          {reflected ? `✓ ${t('task.reflected')}` : t('task.reflect')}
+        </PillButton>
+      )}
     </div>
   );
 }

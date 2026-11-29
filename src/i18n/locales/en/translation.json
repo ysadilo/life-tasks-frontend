@@ -285,6 +285,7 @@
     "addToToday": "Add to today",
     "toToday": "→ Today",
     "reflect": "Reflect",
+    "reflected": "Reflected",
     "energyLabel": { "low": "Low energy", "medium": "Medium energy", "high": "High energy" },
     "reorder": "Reorder \"{{title}}\"",
     "recurs": "Repeats · {{schedule}}",
