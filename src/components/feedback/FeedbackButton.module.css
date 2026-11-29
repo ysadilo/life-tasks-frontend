@@ -13,8 +13,8 @@
 
 .textarea:focus {
   outline: none;
-  border-color: var(--color-accent-border);
-  box-shadow: 0 0 0 4px var(--color-focus-halo);
+  border-color: var(--color-text);
+  box-shadow: 0 0 0 0.5px var(--color-text);
 }
 
 .error {

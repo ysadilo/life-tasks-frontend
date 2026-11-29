@@ -8,25 +8,30 @@
 .titleInput {
   width: 100%;
   min-width: 0;
-  /* Horizontal padding keeps the focus halo off the text; the negative margin keeps the text aligned. */
-  padding: 4px 8px;
-  margin: -4px -8px;
+  /* Underline only, so the title reads as a heading rather than a boxed field. */
+  padding: 0 0 4px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
   background: transparent;
   color: var(--color-text);
   font: 700 24px/1.2 var(--font-sans);
   letter-spacing: -0.02em;
   text-overflow: ellipsis;
+  transition: border-color 0.12s;
 }
 
 .titleInput::placeholder {
   color: var(--color-text-faint);
 }
 
+.titleInput:hover:not(:focus) {
+  border-bottom-color: var(--color-border-strong);
+}
+
 .titleInput:focus {
   outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-halo);
+  border-bottom-color: var(--color-text);
 }
 
 .fieldset {
@@ -106,7 +111,7 @@
 
 .stepValue:focus {
   outline: none;
-  box-shadow: 0 0 0 3px var(--color-focus-halo);
+  border-color: var(--color-text);
 }
 
 .hint {
