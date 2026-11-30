@@ -1,6 +1,6 @@
 import type { Energy, Priority } from '../models';
 
-export const ENERGIES: Energy[] = ['low', 'medium', 'high'];
+export const ENERGIES: Energy[] = ['light', 'moderate', 'heavy'];
 
 /** Duration presets offered in the task form, in minutes; anything else is a custom duration. */
 export const DURATION_PRESETS = [15, 30, 60, 120];
@@ -21,10 +21,9 @@ export function parseDuration(text: string): number | null {
 
 /** CSS-module class keys in `chipRamp.module.css` for each meta value. */
 export type ChipRampKey =
-  | 'priorityP1'
-  | 'priorityP2'
-  | 'priorityP3'
-  | 'priorityP4'
+  | 'priorityHigh'
+  | 'priorityMedium'
+  | 'priorityLow'
   | 'energyLow'
   | 'energyMed'
   | 'energyHigh'
@@ -33,11 +32,11 @@ export type ChipRampKey =
   | 'effortMd';
 
 export function priorityRampKey(priority: Priority): ChipRampKey {
-  return `priority${priority}`;
+  return `priority${priority[0].toUpperCase()}${priority.slice(1)}` as ChipRampKey;
 }
 
 export function energyRampKey(energy: Energy): ChipRampKey {
-  return energy === 'low' ? 'energyLow' : energy === 'medium' ? 'energyMed' : 'energyHigh';
+  return energy === 'light' ? 'energyLow' : energy === 'moderate' ? 'energyMed' : 'energyHigh';
 }
 
 export function effortRampKey(minutes: number): ChipRampKey {

@@ -13,14 +13,12 @@ type MetaChipProps = (
 
 function priorityFlagColor(priority: Priority): string {
   switch (priority) {
-    case 'P1':
+    case 'high':
       return 'var(--color-priority-high)';
-    case 'P2':
+    case 'medium':
       return 'var(--color-priority-medium)';
-    case 'P3':
+    case 'low':
       return 'var(--color-priority-low)';
-    case 'P4':
-      return 'var(--color-priority-none)';
   }
 }
 
@@ -62,7 +60,7 @@ export function MetaChip(props: MetaChipProps) {
   switch (props.axis) {
     case 'priority':
       rampKey = priorityRampKey(props.value);
-      label = props.value;
+      label = t(`taskForm.priorityOption.${props.value}`);
       icon = <FlagIcon color={priorityFlagColor(props.value)} />;
       break;
     case 'energy':

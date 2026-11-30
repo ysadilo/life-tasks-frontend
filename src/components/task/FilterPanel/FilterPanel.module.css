@@ -47,6 +47,8 @@
 
 .segment {
   flex: 1;
+  min-width: 0;
+  padding: 0 4px;
   height: 30px;
   display: flex;
   align-items: center;
@@ -66,6 +68,21 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   font-weight: 600;
   color: var(--color-text);
+}
+
+/* Multi-select segments (priority) light up acid, like filter chips. */
+.segmentAcid {
+  flex: 1 1 auto;
+}
+
+.segmentAcid[aria-pressed='true'] {
+  background: var(--color-active);
+  box-shadow: none;
+  color: var(--color-active-text);
+}
+
+.segmentAcid[aria-pressed='true'] .count {
+  color: inherit;
 }
 
 .chips {

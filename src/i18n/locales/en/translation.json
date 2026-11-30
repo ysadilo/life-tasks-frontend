@@ -57,12 +57,12 @@
     "energy": {
       "title": "The Vibe Check",
       "subtitle": "Done tasks by energy needed",
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High",
+      "light": "Light",
+      "moderate": "Moderate",
+      "heavy": "Heavy",
       "info": {
         "shows": "What kind of tasks you finish, by the energy they needed.",
-        "counted": "Counts tasks marked done in this period, grouped by their Low, Medium or High energy tag."
+        "counted": "Counts tasks marked done in this period, grouped by their Light, Moderate or Heavy energy tag."
       }
     },
     "balance": {
@@ -102,9 +102,9 @@
       "good": "Good",
       "great": "Great",
       "row": {
-        "low": "Low",
-        "medium": "Med",
-        "high": "High"
+        "light": "Light",
+        "moderate": "Mod.",
+        "heavy": "Heavy"
       },
       "info": {
         "shows": "Whether harder tasks feel worse.",
@@ -284,7 +284,7 @@
     "toToday": "→ Today",
     "reflect": "Reflect",
     "reflected": "Reflected",
-    "energyLabel": { "low": "Low energy", "medium": "Medium energy", "high": "High energy" },
+    "energyLabel": { "light": "Light", "moderate": "Moderate", "heavy": "Heavy" },
     "reorder": "Reorder \"{{title}}\"",
     "recurs": "Repeats · {{schedule}}",
     "dueOverdue": "Earlier",
@@ -353,9 +353,9 @@
     "area": "Life area",
     "areaNone": "No area",
     "priority": "Priority",
-    "priorityOption": { "P1": "High", "P2": "Medium", "P3": "Low", "P4": "None" },
+    "priorityOption": { "high": "High", "medium": "Medium", "low": "Low" },
     "energy": "Energy",
-    "energyOption": { "low": "Low", "medium": "Medium", "high": "High" },
+    "energyOption": { "light": "Light", "moderate": "Moderate", "heavy": "Heavy" },
     "duration": "Duration",
     "durationCustom": "Custom",
     "durationValue": "Duration in minutes",

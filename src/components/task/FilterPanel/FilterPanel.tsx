@@ -84,17 +84,17 @@ export function FilterPanel<T extends string>({
       </Field>
 
       <Field label={t('taskForm.priority')}>
-        <div className={styles.chips}>
+        <div role="group" aria-label={t('taskForm.priority')} className={styles.segmented}>
           {PRIORITIES.map((p) => (
             <button
               key={p}
               type="button"
               aria-pressed={filters.priorities.includes(p)}
-              className={styles.chip}
+              className={`${styles.segment} ${styles.segmentAcid}`}
               onClick={() => onChange({ ...filters, priorities: toggle(filters.priorities, p) })}
             >
               <PriorityFlag priority={p} />
-              {p}
+              {t(`taskForm.priorityOption.${p}`)}
               <Count n={count((task) => task.priority === p)} />
             </button>
           ))}

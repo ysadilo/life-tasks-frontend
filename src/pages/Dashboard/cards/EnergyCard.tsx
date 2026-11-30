@@ -5,9 +5,9 @@ import { InsightCard } from './InsightCard';
 import styles from '../Dashboard.module.css';
 
 const FILL: Record<Energy, string> = {
-  low: 'var(--color-success-solid)',
-  medium: 'var(--color-focus-ring)',
-  high: 'var(--chip-energy-high-border)',
+  light: 'var(--color-success-solid)',
+  moderate: 'var(--color-focus-ring)',
+  heavy: 'var(--chip-energy-high-border)',
 };
 
 export function EnergyCard({ counts }: { counts: Record<Energy, number> }) {

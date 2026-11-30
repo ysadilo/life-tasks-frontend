@@ -108,15 +108,15 @@ describe('insights', () => {
 
   it('vibe matrix merges heavy into drained and skips incomplete tasks', () => {
     const c = completionsOf([
-      done('a', 1, { energy: 'low', feeling: 'heavy' }),
-      done('b', 2, { energy: 'low', feeling: 'drained' }),
-      done('c', 3, { energy: 'high', feeling: 'great' }),
-      done('d', 4, { energy: 'high' }),
+      done('a', 1, { energy: 'light', feeling: 'heavy' }),
+      done('b', 2, { energy: 'light', feeling: 'drained' }),
+      done('c', 3, { energy: 'heavy', feeling: 'great' }),
+      done('d', 4, { energy: 'heavy' }),
     ]);
     const m = vibeMatrix(c);
-    expect(m.low.drained).toBe(2);
-    expect(m.high.great).toBe(1);
-    expect(m.high.neutral).toBe(0);
+    expect(m.light.drained).toBe(2);
+    expect(m.heavy.great).toBe(1);
+    expect(m.heavy.neutral).toBe(0);
   });
 
   it('heat levels step at 2 / 3.5 / 4.5', () => {
