@@ -1,7 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../ui/Button';
-import { Tooltip } from '../../ui/Tooltip';
 import { MenuButton } from '../../ui/MenuButton';
 import { PanelClose } from '../../ui/SidePanel';
 import { SamoyedNudge } from '../../ui/Samoyed';
@@ -28,7 +27,7 @@ import { checklistProgress, isBlankHtml } from '../../../lib/richText';
 import { dayMonthLabel, dueDayLabel } from '../../../lib/dateUtils';
 import { lifeAreaColorVar } from '../../../lib/lifeAreas';
 import { tryAppear } from '../../../lib/samoyed';
-import { daysOverdue, dueUrgency, isOverdue } from '../../../lib/taskDates';
+import { daysOverdue, isOverdue } from '../../../lib/taskDates';
 import { hasOccurrenceOn, isOccurrenceDone, recurrenceLabel } from '../../../lib/recurrence';
 import { hasReminder, reminderLabel } from '../../../lib/reminder';
 import { formatMinutes } from '../../../lib/taskMeta';
@@ -118,12 +117,9 @@ export function TaskDetails({ task, onEdit, onClose }: TaskDetailsProps) {
     void deleteTask(current);
   };
 
-  // Same rules as Today's swipe: repeating tasks aren't moved per day, and the BE would
-  // promote a due-today/overdue task straight back to Today.
+  // Same rule as Today's swipe: repeating tasks aren't moved per day.
   const updateStatus = useUpdateTaskStatus();
   const canMoveToBacklog = task.status === 'today' && !task.recurrence;
-  const urgency = dueUrgency(task);
-  const mustStayToday = urgency === 'overdue' || urgency === 'today';
   // Close first so the row's exit animation is visible, then move it.
   const moveTo = (status: 'today' | 'backlog') => {
     onClose();
@@ -250,17 +246,9 @@ export function TaskDetails({ task, onEdit, onClose }: TaskDetailsProps) {
           stretchOnMobile
           start={
             canMoveToBacklog ? (
-              <Tooltip text={mustStayToday && t('taskForm.backlogDueHint')}>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className={styles.footBtn}
-                  aria-disabled={mustStayToday}
-                  onClick={mustStayToday ? undefined : () => moveTo('backlog')}
-                >
-                  {t('taskForm.moveToBacklog')}
-                </Button>
-              </Tooltip>
+              <Button type="button" variant="secondary" className={styles.footBtn} onClick={() => moveTo('backlog')}>
+                {t('taskForm.moveToBacklog')}
+              </Button>
             ) : (
               canAddToToday && (
                 <Button type="button" variant="secondary" className={styles.footBtn} onClick={() => moveTo('today')}>

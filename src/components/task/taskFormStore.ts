@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Task } from '../../models';
-import type { TaskDraft } from '../../lib/quickAdd';
+import type { TaskDraft } from '../../lib/taskDraft';
 
 interface TaskFormState {
   open: boolean;
@@ -9,7 +9,7 @@ interface TaskFormState {
   mode: 'view' | 'edit';
   /** Prefills the due date for a new task (e.g. clicking a calendar day). `YYYY-MM-DD`. */
   presetDate: string | null;
-  /** Prefills a new task from the quick-add line. */
+  /** Prefills a new task (a single task read from a photo). */
   draft: TaskDraft | null;
   /** Several tasks read from one photo, reviewed as a list before they are added. */
   batch: { drafts: TaskDraft[]; photoUrl: string | null } | null;

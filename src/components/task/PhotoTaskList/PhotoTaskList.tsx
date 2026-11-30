@@ -3,7 +3,7 @@ import { Button } from '../../ui/Button';
 import { Checkbox } from '../../ui/Checkbox';
 import { MetaChip } from '../MetaChip';
 import { dayMonthLabel } from '../../../lib/dateUtils';
-import type { TaskDraft } from '../../../lib/quickAdd';
+import type { TaskDraft } from '../../../lib/taskDraft';
 import type { TaskStatus } from '../../../models';
 import form from '../TaskFormPanel/TaskFormPanel.module.css';
 import styles from './PhotoTaskList.module.css';
@@ -15,6 +15,8 @@ interface PhotoTaskListProps {
   photoUrl: string | null;
   count: number;
   canBacklog: boolean;
+  /** False when every chosen task is planned for a later day. */
+  canToday: boolean;
   pending: boolean;
   failed: boolean;
   onToggle: (index: number) => void;
@@ -30,6 +32,7 @@ export function PhotoTaskList({
   photoUrl,
   count,
   canBacklog,
+  canToday,
   pending,
   failed,
   onToggle,
@@ -89,7 +92,12 @@ export function PhotoTaskList({
           >
             {t('photoBatch.addToBacklog', { count })}
           </Button>
-          <Button type="button" variant="primary" disabled={pending || !count} onClick={() => onAdd('today')}>
+          <Button
+            type="button"
+            variant="primary"
+            disabled={pending || !count || !canToday}
+            onClick={() => onAdd('today')}
+          >
             {t('photoBatch.addToToday', { count })}
           </Button>
         </div>

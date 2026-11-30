@@ -326,15 +326,6 @@
     "save": "Save",
     "cancel": "Cancel"
   },
-  "quickAdd": {
-    "title": "Quick add",
-    "placeholder": "Call mum tomorrow p2 #Social 15m",
-    "willAdd": "Will add",
-    "addToday": "Add to Today",
-    "addBacklog": "Park in Backlog",
-    "openDetails": "Open full details",
-    "error": "Couldn't add the task. Try again."
-  },
   "taskForm": {
     "newTitle": "New task",
     "added": "Added {{when}} · in {{list}}",
@@ -400,8 +391,9 @@
     "addToToday": "Add to today",
     "cancel": "Cancel",
     "addToBacklog": "Add to backlog",
-    "moveToBacklog": "Move to backlog",
     "backlogDueHint": "Tasks dated today or earlier stay on Today — change the date first.",
+    "todayLaterHint": "Planned for a later day — it moves to Today on that day.",
+    "moveToBacklog": "Move to backlog",
     "markNotDone": "Mark not done",
     "save": "Save",
     "schedule": "Schedule",
@@ -523,8 +515,8 @@
     "subtitle": "Card {{index}} of {{total}} · either it moves to today, or it goes back to the backlog",
     "loading": "Loading triage…",
     "error": "Couldn't load triage. Is the API running?",
-    "overdue_one": "overdue {{count}} day",
-    "overdue_other": "overdue {{count}} days",
+    "overdue_one": "planned {{count}} day ago",
+    "overdue_other": "planned {{count}} days ago",
     "moveToToday": "Move to today",
     "sendToBacklog": "Send to backlog",
     "itsDone": "It's actually done",

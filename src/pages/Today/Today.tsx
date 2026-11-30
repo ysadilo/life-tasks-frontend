@@ -45,7 +45,6 @@ import { useManualOrder } from '../../hooks/useManualOrder';
 import { useDragReorder } from '../../hooks/useDragReorder';
 import { hasOccurrenceOn, isOccurrenceDone, occurrenceISO } from '../../lib/recurrence';
 import { isSameDay } from '../../lib/dateUtils';
-import { dueUrgency } from '../../lib/taskDates';
 import { inMyTriage } from '../../lib/triageScope';
 import { ASSIGNEE_VIEWS, canActOn, matchesAssigneeView, type AssigneeView } from '../../lib/assigneeView';
 import { getSamoyedMode, isHeavyDay, tryAppear, welcomeBack, type MomentId } from '../../lib/samoyed';
@@ -91,8 +90,7 @@ export default function Today() {
 
   const toggle = (task: Task, done: boolean) => setDone(task, done, today);
 
-  // Recurring rows are virtual occurrences, so they can't be deleted or moved per day (swiping explains that). The BE would
-  // promote a due-today task straight back to Today, so those can't be sent to the backlog either.
+  // Recurring rows are virtual occurrences, so they can't be deleted or moved per day (swiping explains that).
   const swipeFor = (task: Task) => {
     if (task.recurrence) {
       return {
@@ -100,17 +98,13 @@ export default function Today() {
         right: { label: t('task.swipe.cantMove'), tone: 'blocked' as const },
       };
     }
-    const urgency = dueUrgency(task);
     return {
       left: { label: t('task.swipe.delete'), tone: 'danger' as const, onAction: () => deleteTask(task) },
-      right:
-        urgency === 'overdue' || urgency === 'today'
-          ? undefined
-          : {
-              label: t('task.swipe.toBacklog'),
-              tone: 'neutral' as const,
-              onAction: () => updateStatus.mutateAsync({ id: task.id, status: 'backlog' }),
-            },
+      right: {
+        label: t('task.swipe.toBacklog'),
+        tone: 'neutral' as const,
+        onAction: () => updateStatus.mutateAsync({ id: task.id, status: 'backlog' }),
+      },
     };
   };
 
@@ -186,7 +180,7 @@ export default function Today() {
     const planned = [...sortedOpenTasks, ...doneToday].reduce((sum, task) => sum + (task.estimatedMinutes ?? 0), 0);
     if (!isHeavyDay(planned) || !tryAppear('heavyDay')) return null;
     const rank = (task: Task) => (task.priority ? PRIORITY_RANK[task.priority] : PRIORITIES.length);
-    const movable = sortedOpenTasks.filter((task) => !task.recurrence && !dueUrgency(task));
+    const movable = sortedOpenTasks.filter((task) => !task.recurrence);
     return movable.sort((a, b) => rank(b) - rank(a) || (b.dueDate ?? '9').localeCompare(a.dueDate ?? '9'))[0] ?? null;
   }, [openTasks, doneTasks, sortedOpenTasks, doneToday]);
   const [heavyDismissed, setHeavyDismissed] = useState(false);
@@ -356,6 +350,8 @@ export default function Today() {
             <TaskRow
               key={task.id}
               task={task}
+              // Everything here is planned for today; a "Today" chip on each row is noise.
+              hideDue
               onToggle={canActOn(task, shared, me?.userId) ? () => toggle(task, true) : undefined}
               toggleDisabled
               onOpen={() => taskForm.openView(task)}

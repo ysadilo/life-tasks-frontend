@@ -104,8 +104,8 @@ export function useTriageQueue() {
         });
         break;
       case 'backlog':
-        // Clear the due date, or the BE would promote the overdue task straight back to Today.
-        updateStatus.mutate({ id: task.id, status: 'backlog', dueDate: null });
+        // The BE clears the planned date on the way to the backlog.
+        updateStatus.mutate({ id: task.id, status: 'backlog' });
         break;
       case 'done':
         updateStatus.mutate({ id: task.id, status: 'done' });

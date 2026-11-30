@@ -1,8 +1,8 @@
-import { localISODate, localDayAsUTC, addDays } from './dateUtils';
+import { localISODate, localDayAsUTC } from './dateUtils';
 import type { TaskInput } from '../hooks/useTasks';
-import type { Energy, LifeArea, LifeAreaId, Priority, Recurrence, RecurrenceUnit, TaskStatus } from '../models';
+import type { Energy, LifeAreaId, Priority, Recurrence, RecurrenceUnit, TaskStatus } from '../models';
 
-/** What a quick-add line resolves to; also the prefill handed to the full task form. */
+/** A task being drafted: the prefill handed to the full task form, and each task read from a photo. */
 export interface TaskDraft {
   title: string;
   /** `YYYY-MM-DD`. */
@@ -33,6 +33,10 @@ export const DEFAULT_NOTIFY_TIME = '09:00';
 export const mustBeToday = (draft: TaskDraft) =>
   !draft.recurrence && !!draft.dueDate && draft.dueDate <= localISODate();
 
+/** A one-off task planned for a later day waits in the backlog — it comes to Today on that day. */
+export const mustBeBacklog = (draft: TaskDraft) =>
+  !draft.recurrence && !!draft.dueDate && draft.dueDate > localISODate();
+
 /** What the API gets for a draft. `shared` boards also carry the assignee. A repeating task is always scheduled (backlog). */
 export function draftToInput(draft: TaskDraft, status: TaskStatus, shared: boolean): TaskInput {
   const custom = draft.recurrence === 'custom';
@@ -61,45 +65,4 @@ export function draftToInput(draft: TaskDraft, status: TaskStatus, shared: boole
     status,
     todayDate: status === 'today' ? localDayAsUTC() : null,
   };
-}
-
-const PRIORITY = new Map<string, Priority>([
-  ['p1', 'high'],
-  ['p2', 'medium'],
-  ['p3', 'low'],
-]);
-const EFFORT = /^(\d+)(m|h|хв|год)$/i;
-const TODAY = new Set(['today', 'сьогодні']);
-const TOMORROW = new Set(['tomorrow', 'завтра']);
-
-/**
- * Pulls `today|tomorrow` (or `сьогодні|завтра`), `p1`–`p3` (high, medium, low), `#Area` and `15m`/`2h` (or `15хв`/`2год`) tokens out of a line; the rest is the title.
- * Each kind is taken once (first wins); an unknown `#tag` stays in the title.
- */
-export function parseQuickAdd(input: string, areas: LifeArea[], now = new Date()): TaskDraft {
-  const draft: TaskDraft = { title: '', dueDate: null, priority: null, areaId: null, minutes: null };
-  const rest: string[] = [];
-
-  for (const word of input.trim().split(/\s+/).filter(Boolean)) {
-    const lower = word.toLowerCase();
-    const effort = EFFORT.exec(word);
-    if (!draft.dueDate && (TODAY.has(lower) || TOMORROW.has(lower))) {
-      draft.dueDate = localISODate(TODAY.has(lower) ? now : addDays(now, 1));
-    } else if (!draft.priority && PRIORITY.has(lower)) {
-      draft.priority = PRIORITY.get(lower)!;
-    } else if (!draft.minutes && effort && Number(effort[1]) > 0) {
-      draft.minutes = Number(effort[1]) * (['h', 'год'].includes(effort[2].toLowerCase()) ? 60 : 1);
-    } else if (!draft.areaId && word.length > 1 && word.startsWith('#')) {
-      const name = lower.slice(1);
-      const area =
-        areas.find((a) => a.name.toLowerCase() === name) ?? areas.find((a) => a.name.toLowerCase().startsWith(name));
-      if (area) draft.areaId = area.id;
-      else rest.push(word);
-    } else {
-      rest.push(word);
-    }
-  }
-
-  draft.title = rest.join(' ');
-  return draft;
 }

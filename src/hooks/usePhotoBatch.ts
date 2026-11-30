@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useCreateTask } from './useTasks';
 import { useBoardMembers } from './useBoards';
-import { draftToInput, mustBeToday, type TaskDraft } from '../lib/quickAdd';
+import { draftToInput, mustBeBacklog, mustBeToday, type TaskDraft } from '../lib/taskDraft';
 import type { TaskStatus } from '../models';
 
 /** The review step for several tasks read from one photo: pick which to keep, edit one, add the rest in one go. */
@@ -45,6 +45,8 @@ export function usePhotoBatch(initial: TaskDraft[], onDone: () => void) {
     included,
     count: chosen.length,
     canBacklog: !chosen.some(mustBeToday),
+    // A mixed batch can still go to Today: the BE parks the later-dated ones in the backlog.
+    canToday: !chosen.length || !chosen.every(mustBeBacklog),
     editing,
     setEditing,
     toggle,
