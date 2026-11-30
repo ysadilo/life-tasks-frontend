@@ -15,6 +15,7 @@ import {
   SectionLabel,
   SegmentedTabs,
   usePhrase,
+  type SwipeAction,
 } from '../../components/ui';
 import {
   TaskRow,
@@ -36,11 +37,11 @@ import {
   useSetTaskDone,
   useToggleOccurrence,
 } from '../../hooks/useTasks';
-import { useDeleteTaskWithUndo } from '../../hooks/useDeleteTaskWithUndo';
 import { usePreferences } from '../../hooks/usePreferences';
 import { useTaskFilters } from '../../hooks/useTaskFilters';
 import { useLifeAreas } from '../../hooks/useLifeAreas';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import { useSkipTodayWithUndo } from '../../hooks/useSkipTodayWithUndo';
 import { useManualOrder } from '../../hooks/useManualOrder';
 import { useDragReorder } from '../../hooks/useDragReorder';
 import { hasOccurrenceOn, isOccurrenceDone, occurrenceISO } from '../../lib/recurrence';
@@ -63,8 +64,8 @@ export default function Today() {
   const { data: triageTasks } = useTasksByStatus('needs_triage');
   const { data: recurringTasks } = useRecurringTasks();
   const updateStatus = useUpdateTaskStatus();
-  const deleteTask = useDeleteTaskWithUndo();
   const toggleOccurrence = useToggleOccurrence();
+  const skipToday = useSkipTodayWithUndo();
   const setDone = useSetTaskDone();
   const manualOrder = useManualOrder();
 
@@ -90,23 +91,29 @@ export default function Today() {
 
   const toggle = (task: Task, done: boolean) => setDone(task, done, today);
 
-  // Recurring rows are virtual occurrences, so they can't be deleted or moved per day (swiping explains that).
-  const swipeFor = (task: Task) => {
-    if (task.recurrence) {
-      return {
-        left: { label: t('task.swipe.cantDelete'), tone: 'blocked' as const },
-        right: { label: t('task.swipe.cantMove'), tone: 'blocked' as const },
-      };
-    }
-    return {
-      left: { label: t('task.swipe.delete'), tone: 'danger' as const, onAction: () => deleteTask(task) },
-      right: {
-        label: t('task.swipe.toBacklog'),
-        tone: 'neutral' as const,
-        onAction: () => updateStatus.mutateAsync({ id: task.id, status: 'backlog' }),
-      },
-    };
-  };
+  // v7: swipe left ticks it done, right sends it to the backlog. Recurring rows are virtual occurrences, so instead of
+  // moving they skip today and come back on their next day.
+  const swipeFor = (task: Task): { left?: SwipeAction; right?: SwipeAction } => ({
+    left: canActOn(task, shared, me?.userId)
+      ? {
+          label: t('task.swipe.done'),
+          tone: 'active',
+          icon: 'check',
+          onAction: () =>
+            task.recurrence
+              ? toggleOccurrence.mutateAsync({ id: task.id, date: occurrenceISO(today), done: true })
+              : updateStatus.mutateAsync({ id: task.id, status: 'done' }),
+        }
+      : undefined,
+    right: task.recurrence
+      ? { label: t('task.swipe.skipToday'), tone: 'muted', icon: 'repeat', onAction: () => skipToday(task, today) }
+      : {
+          label: t('task.swipe.toBacklog'),
+          tone: 'neutral',
+          icon: 'arrow',
+          onAction: () => updateStatus.mutateAsync({ id: task.id, status: 'backlog' }),
+        },
+  });
 
   // Reflecting only happens on finished tasks; unchecking a pill clears that part of the check-in.
   const saveReflection = (task: Task, { feeling, actualMinutes }: Reflection) => {

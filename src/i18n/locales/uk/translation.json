@@ -300,13 +300,16 @@
     "dueToday": "Сьогодні",
     "dueTomorrow": "Завтра",
     "swipe": {
+      "done": "Готово",
       "delete": "Видалити",
-      "toBacklog": "Додати до беклогу",
-      "toToday": "Додати на сьогодні",
-      "cantDelete": "Повторюване завдання не можна видалити свайпом",
+      "toBacklog": "Беклог",
+      "toToday": "Сьогодні",
+      "skipToday": "Пропустити сьогодні",
       "cantMove": "Повторюване завдання не можна перемістити"
     },
     "deletedToast": "Видалено «{{title}}»",
+    "skippedToast": "Пропущено «{{title}}» на сьогодні",
+    "skippedToastBack": "Пропущено «{{title}}» · повернеться {{day}}",
     "undo": "Скасувати"
   },
   "richText": {

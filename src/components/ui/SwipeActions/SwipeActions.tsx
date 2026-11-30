@@ -2,10 +2,14 @@ import { useRef, type CSSProperties, type MouseEvent, type PointerEvent, type Re
 import { useSwipe } from '../../../hooks/useSwipe';
 import styles from './SwipeActions.module.css';
 
+type SwipeIconName = 'check' | 'today' | 'arrow' | 'trash' | 'repeat';
+
 export type SwipeAction =
   | {
       label: string;
-      tone: 'danger' | 'neutral';
+      /** v7: acid for Done / → Today, slate for → Backlog, grey for Skip today, red for Delete. */
+      tone: 'active' | 'neutral' | 'muted' | 'danger';
+      icon: SwipeIconName;
       /** The row stays off-screen until this settles, so it can't flash back before the list refetches. */
       onAction: () => void | Promise<unknown>;
     }
@@ -24,27 +28,19 @@ interface SwipeActionsProps {
 
 const TAP_SLOP_PX = 8;
 
-/** Trash for delete; an arrow pointing the way the row is being swiped for a move. */
-function SwipeIcon({ tone, direction }: { tone: 'danger' | 'neutral'; direction: string }) {
+const ICON_PATHS: Record<SwipeIconName, string> = {
+  check: 'M3.5 8.5l3 3 6-7',
+  // The Today tab's ticked circle.
+  today: 'M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM5.4 8.2l1.8 1.7 3.4-3.5',
+  arrow: 'M2.5 8h10M9 4.5 12.5 8 9 11.5',
+  trash: 'M3.2 4.8h9.6M6.4 4.8V3.2h3.2v1.6M4.8 4.8l.64 8h5.12l.64-8',
+  repeat: 'M2.5 8a5.5 5.5 0 0 1 9.6-3.6M13.5 8a5.5 5.5 0 0 1-9.6 3.6M12.5 1.8v2.8H9.7M3.5 14.2v-2.8h2.8',
+};
+
+function SwipeIcon({ name }: { name: SwipeIconName }) {
   return (
-    <svg className={styles.icon} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-      {tone === 'danger' ? (
-        <path
-          d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.75 7v4M9.25 7v4"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ) : (
-        <path
-          d={direction === 'left' ? 'M13 8H3m4-4L3 8l4 4' : 'M3 8h10m-4-4 4 4-4 4'}
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      )}
+    <svg className={styles.icon} width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <path d={ICON_PATHS[name]} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -68,17 +64,19 @@ export function SwipeActions({ left, right, onClick, children }: SwipeActionsPro
     }
   );
   const active = swipe.direction === 'left' ? left : swipe.direction === 'right' ? right : undefined;
+  // The icon sits on the outer edge; → Backlog's arrow follows its label to point the way.
+  const iconAfter = swipe.direction === 'left' || (active?.tone !== 'blocked' && active?.icon === 'arrow');
 
   return (
     <div className={`${styles.wrap} ${swipe.flying ? styles.collapsed : ''}`}>
       <div className={styles.inner}>
         {active && (
           <div
-            className={`${styles.backdrop} ${styles[active.tone]} ${swipe.direction === 'left' ? styles.alignEnd : ''}`}
+            className={`${styles.backdrop} ${styles[active.tone]} ${swipe.direction === 'left' ? styles.alignEnd : ''} ${iconAfter ? styles.iconAfter : ''}`}
             style={{ '--swipe-progress': swipe.progress } as CSSProperties}
             aria-hidden
           >
-            {active.tone !== 'blocked' && <SwipeIcon tone={active.tone} direction={swipe.direction} />}
+            {active.tone !== 'blocked' && <SwipeIcon name={active.icon} />}
             {active.label}
           </div>
         )}

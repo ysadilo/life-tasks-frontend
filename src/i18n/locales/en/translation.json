@@ -291,13 +291,16 @@
     "dueToday": "Today",
     "dueTomorrow": "Tomorrow",
     "swipe": {
+      "done": "Done",
       "delete": "Delete",
-      "toBacklog": "Add to backlog",
-      "toToday": "Add to today",
-      "cantDelete": "You can't delete a repeating task by swiping",
+      "toBacklog": "Backlog",
+      "toToday": "Today",
+      "skipToday": "Skip today",
       "cantMove": "You can't move a repeating task"
     },
     "deletedToast": "Deleted \"{{title}}\"",
+    "skippedToast": "Skipped \"{{title}}\" for today",
+    "skippedToastBack": "Skipped \"{{title}}\" · back on {{day}}",
     "undo": "Undo"
   },
   "richText": {

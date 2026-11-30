@@ -77,6 +77,7 @@ function occursOn(task: Task, d: Date): boolean {
   const start = fromStored(task.dueDate);
   if (d < start) return false;
   if (task.recurrenceEndDate && d > fromStored(task.recurrenceEndDate)) return false;
+  if ((task.skippedDates ?? []).some((iso) => fromStored(iso).getTime() === d.getTime())) return false;
   return matchesRule(d, start, task, task.recurrence);
 }
 
