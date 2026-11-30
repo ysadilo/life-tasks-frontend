@@ -965,5 +965,28 @@
       "toSettings": "Go to Settings",
       "from": "Asking from {{host}}. Only allow assistants you trust."
     }
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "open": "Delete account…",
+    "dialogTitle": "Delete your account?",
+    "cardHint": "Permanently removes your account, your personal board and every task, routine and note in it. Shared boards you own are handed over or deleted, your choice.",
+    "intro": "This permanently deletes your account and everything in it. It can’t be undone.",
+    "whatGoes": "What gets deleted",
+    "goesBoards": "Your personal boards and every task, routine, note and checklist on them",
+    "goesSettings": "Life areas, preferences and AI agent connections",
+    "goesSignIn": "Your sign-in link and notification settings",
+    "sharedBoards": "Shared boards you own",
+    "ownerMeta_one": "You own this board · {{count}} member",
+    "ownerMeta_other": "You own this board · {{count}} members",
+    "handOver": "Hand it over to {{name}}",
+    "handOverHint": "The board and its tasks stay for {{names}}",
+    "deleteBoard": "Delete it for everyone",
+    "deleteBoardHint_one": "{{names}} loses all tasks on this board",
+    "deleteBoardHint_other": "{{names}} lose all tasks on this board",
+    "typeToConfirm": "Type {{word}} to confirm",
+    "cancel": "Cancel",
+    "confirm": "Delete account",
+    "failed": "Couldn’t delete your account. Please try again."
   }
 }

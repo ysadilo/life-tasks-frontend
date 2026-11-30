@@ -1,0 +1,183 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.intro {
+  margin: 0;
+  font: 400 14px/1.45 var(--font-sans);
+  color: var(--color-text-secondary);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font: 600 13px/1.3 var(--font-sans);
+  color: var(--color-text-secondary);
+}
+
+.list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: 400 14px/1.4 var(--font-sans);
+  color: var(--color-text);
+}
+
+.board {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.boardHead {
+  float: left; /* lets the legend sit inside the fieldset's padding like a normal row */
+  width: 100%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tile {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.boardText,
+.choiceText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.boardName,
+.choiceName {
+  font: 600 14px/1.2 var(--font-sans);
+  color: var(--color-text);
+}
+
+.meta {
+  font: 400 12px/1.35 var(--font-sans);
+  color: var(--color-text-muted);
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-light-bg);
+}
+
+.choice input {
+  margin: 2px 0 0;
+  accent-color: var(--color-accent);
+}
+
+.error {
+  margin: 0;
+  font: 500 13px/1.4 var(--font-sans);
+  color: var(--color-danger-text);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.confirm {
+  height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-danger-solid);
+  color: #fff;
+  font: 600 15px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.confirm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  .actions > * {
+    flex: 1;
+    height: 48px;
+  }
+}
+
+/* Settings › Account: the danger card that opens the form. */
+.card {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--color-danger-bg);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.cardText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cardTitle {
+  font: 600 15px/1.2 var(--font-sans);
+  color: var(--color-text);
+}
+
+.cardHint {
+  font: 400 13px/1.45 var(--font-sans);
+  color: var(--color-text-secondary);
+}
+
+.cardButton {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--color-danger-text);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-danger-text);
+  font: 600 14px/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Mobile Settings list: the quiet row under Log out. */
+.mRow {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--color-border);
+  font: 500 15px/1 var(--font-sans);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}

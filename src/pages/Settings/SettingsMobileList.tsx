@@ -9,6 +9,7 @@ import { useMyProfile } from '../../hooks/useMyProfile';
 import { MAX_LIFE_AREAS } from '../../lib/lifeAreas';
 import { AvatarMenu, LanguageSelect, NotificationsRow, SamoyedTabs, ThemeTabs } from './SettingControls';
 import { useSignOut } from '../../hooks/useSignOut';
+import { DeleteAccountRow } from './DeleteAccount';
 import styles from './Settings.module.css';
 
 function LinkRow({ to, label, meta }: { to: string; label: string; meta?: ReactNode }) {
@@ -81,6 +82,7 @@ export function SettingsMobileList() {
       <button type="button" className={styles.mSignOut} onClick={signOut}>
         {t('auth.signOut')}
       </button>
+      <DeleteAccountRow />
     </div>
   );
 }
