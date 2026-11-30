@@ -102,7 +102,7 @@ function BoardRow({ board, canDelete }: { board: Board; canDelete: boolean }) {
         label: t(muted ? 'board.notify.unmute' : 'board.notify.mute'),
         hint: t('board.muteHint'),
         icon: <MuteIcon />,
-        toggle: { on: muted, label: t('board.notify.mute') },
+        toggle: { on: !muted, label: t('board.notify.board') },
         onSelect: () => setMuted(!muted),
       },
       board.shared && { label: t('board.members'), onSelect: () => setShowMembers((v) => !v) },

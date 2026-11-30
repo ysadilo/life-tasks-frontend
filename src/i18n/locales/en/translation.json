@@ -692,7 +692,12 @@
       "allHint": "Reminders and board activity, on every device you use.",
       "blocked": "Notifications are blocked in browser settings",
       "mute": "Mute notifications",
-      "unmute": "Unmute notifications"
+      "unmute": "Unmute notifications",
+      "board": "Board notifications",
+      "ask": "Get notifications?",
+      "askHint": "Task reminders and activity on your boards. You can change this anytime in Settings.",
+      "turnOn": "Turn on",
+      "notNow": "Not now"
     },
     "inviteByEmail": "Invite by email",
     "pendingInvites_one": "{{count}} invite pending",
@@ -791,7 +796,7 @@
     "switchTo": "Switch to this board",
     "deleteBoard": "Delete board",
     "pictureHint": "Shown in the board switcher",
-    "muteHint": "Pauses alerts from this board only",
+    "muteHint": "Reminders and activity from this board only",
     "deleteHint": "Removes it for everyone on it",
     "invite": "Invite",
     "inviteSent": "Invite sent to {{email}}",
