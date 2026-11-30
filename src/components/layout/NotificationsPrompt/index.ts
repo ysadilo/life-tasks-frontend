@@ -1,0 +1,1 @@
+export { NotificationsPrompt } from './NotificationsPrompt';

@@ -4,7 +4,7 @@ export const pushSupported = 'serviceWorker' in navigator && 'PushManager' in wi
 
 export interface PushConfig {
   publicKey: string | null;
-  /** The user's master switch; off until they turn it on. */
+  /** The user's master switch; on by default, but a device gets nothing until its browser permission is granted. */
   enabled: boolean;
 }
 

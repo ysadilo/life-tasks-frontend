@@ -1,6 +1,7 @@
 import { Outlet, useMatch } from 'react-router-dom';
 import { Sidebar } from '../Sidebar';
 import { BottomNav } from '../BottomNav';
+import { NotificationsPrompt } from '../NotificationsPrompt';
 import { QuickAddModal, TaskFormPanel, TaskPreviewPanel } from '../../task';
 import { LifeAreasModal } from '../../lifeAreas';
 import { InviteModal, NewBoardModal } from '../../board';
@@ -31,6 +32,7 @@ export function AppShell() {
       <LifeAreasModal />
       <NewBoardModal />
       <InviteModal />
+      {!focus && <NotificationsPrompt />}
       <Toaster />
       <SamoyedPeek />
     </div>

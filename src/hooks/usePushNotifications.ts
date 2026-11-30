@@ -46,6 +46,8 @@ export function useNotificationsSwitch() {
     // A device that blocked notifications can't receive them, whatever the account switch says.
     on: !!config?.enabled && permission === 'granted',
     blocked: permission === 'denied',
+    // The account is on but this device hasn't been asked yet: the moment to ask for consent.
+    shouldAsk: !!config?.enabled && permission === 'default',
     pending: toggle.isPending,
     setOn: (on: boolean) => toggle.mutate(on),
   };
