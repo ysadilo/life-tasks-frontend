@@ -12,8 +12,8 @@ export interface SettingsSection {
 }
 
 interface SettingsShellProps {
-  /** `lifeAreas` and `boards` are the mobile list's own pages; on desktop they are sections of `general`. */
-  page: 'general' | 'agents' | 'lifeAreas' | 'boards';
+  /** `lifeAreas`, `boards` and `deleteAccount` are the mobile list's own pages; on desktop they are part of `general`. */
+  page: 'general' | 'agents' | 'lifeAreas' | 'boards' | 'deleteAccount';
   /** What "On this page" lists: the sections on the current page. */
   sections: SettingsSection[];
   title: string;

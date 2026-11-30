@@ -14,6 +14,7 @@ import { SettingsMobileList } from './SettingsMobileList';
 import { AvatarMenu, LanguageSelect, NotificationsRow, SamoyedTabs, ThemeTabs } from './SettingControls';
 import { useNotificationsSwitch } from '../../hooks/usePushNotifications';
 import { useSignOut } from '../../hooks/useSignOut';
+import { DeleteAccountCard } from './DeleteAccount';
 import styles from './Settings.module.css';
 
 export default function Settings() {
@@ -103,6 +104,7 @@ export default function Settings() {
               <Button onClick={signOut}>{t('auth.signOut')}</Button>
             </div>
           </div>
+          <DeleteAccountCard />
         </section>
       </div>
     </SettingsShell>
