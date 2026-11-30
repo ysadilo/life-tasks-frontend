@@ -338,7 +338,7 @@
   "taskForm": {
     "newTitle": "New task",
     "added": "Added {{when}} · in {{list}}",
-    "list": { "today": "Today", "backlog": "Backlog", "needs_triage": "Triage", "done": "Done" },
+    "list": { "today": "Today", "backlog": "Backlog", "needs_triage": "Triage", "done": "Done", "dropped": "Dropped" },
     "titlePlaceholder": "What needs doing?",
     "notes": "Notes",
     "descriptionPlaceholder": "Notes — links, phone numbers, what \"done\" looks like…",
@@ -587,6 +587,7 @@
     "overdue": "Earlier",
     "addTask": "Add task",
     "anyTime": "Any time",
+    "dropped": "Dropped",
     "emptyDay": "Nothing planned",
     "routines_one": "{{count}} routine",
     "routines_other": "{{count}} routines",

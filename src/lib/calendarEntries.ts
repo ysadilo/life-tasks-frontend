@@ -7,6 +7,8 @@ export interface CalendarEntry {
   date: Date;
   task: Task;
   done: boolean;
+  /** Dropped from Triage: shown on the day it sat on Today, struck through like done. */
+  dropped: boolean;
 }
 
 /**
@@ -24,19 +26,21 @@ export function buildCalendarEntries(tasks: Task[], from: Date, to: Date): Calen
           date,
           task,
           done: isOccurrenceDone(task, date),
+          dropped: false,
         });
       }
     } else {
       const date = taskCalendarDate(task);
-      if (date) entries.push({ key: task.id, date, task, done: task.status === 'done' });
+      if (date)
+        entries.push({ key: task.id, date, task, done: task.status === 'done', dropped: task.status === 'dropped' });
     }
   }
   return entries;
 }
 
-/** Splits a day's entries into one-off tasks (open first, done last) and recurring "routines". */
+/** Splits a day's entries into one-off tasks (open first, done/dropped last) and recurring "routines". */
 export function splitDayEntries(entries: CalendarEntry[]): { tasks: CalendarEntry[]; routines: CalendarEntry[] } {
-  const byDone = (a: CalendarEntry, b: CalendarEntry) => Number(a.done) - Number(b.done);
+  const byDone = (a: CalendarEntry, b: CalendarEntry) => Number(a.done || a.dropped) - Number(b.done || b.dropped);
   return {
     tasks: entries.filter((entry) => !entry.task.recurrence).sort(byDone),
     routines: entries.filter((entry) => entry.task.recurrence).sort(byDone),

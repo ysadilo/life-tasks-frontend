@@ -99,8 +99,9 @@ function DayPanel({ day, title, entries }: DayPanelProps) {
 
   const row = (entry: CalendarEntry) => {
     const area = entry.task.areaId ? areas.get(entry.task.areaId) : undefined;
-    const label =
-      !entry.done && !entry.task.recurrence && isOverdue(entry.task)
+    const label = entry.dropped
+      ? t('calendar.dropped')
+      : !entry.done && !entry.task.recurrence && isOverdue(entry.task)
         ? t('calendar.overdue')
         : (entryTime(entry, i18n.language) ?? t('calendar.anyTime'));
     return (
@@ -111,7 +112,7 @@ function DayPanel({ day, title, entries }: DayPanelProps) {
           style={{ background: area ? lifeAreaColorVar(area.order) : 'transparent' }}
           aria-hidden="true"
         />
-        <span className={entry.done ? `${styles.rowTitle} ${styles.rowDone}` : styles.rowTitle}>
+        <span className={entry.done || entry.dropped ? `${styles.rowTitle} ${styles.rowDone}` : styles.rowTitle}>
           {entry.task.title}
         </span>
         {entry.task.recurrence && <RecurrenceIcon task={entry.task} />}

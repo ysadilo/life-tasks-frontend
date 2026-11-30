@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  taskToInput,
-  useCreateTask,
-  useDeleteTask,
   useRecurringTasks,
   useResolveMissedOccurrence,
   useTasksByStatus,
@@ -37,8 +34,6 @@ export function useTriageQueue() {
   const { data: needsTriage, isLoading: loadingTriage, error: errorTriage } = useTasksByStatus('needs_triage');
   const { data: recurring, isLoading: loadingRecurring, error: errorRecurring } = useRecurringTasks();
   const updateStatus = useUpdateTaskStatus();
-  const deleteTask = useDeleteTask();
-  const createTask = useCreateTask();
   const resolveMissed = useResolveMissedOccurrence();
   const { ready, shared, me, members, isOwner } = useBoardMembers();
 
@@ -111,7 +106,8 @@ export function useTriageQueue() {
         updateStatus.mutate({ id: task.id, status: 'done' });
         break;
       case 'drop':
-        deleteTask.mutate(task.id);
+        // Kept as dropped on the day it sat on Today (shows in the calendar), not deleted.
+        updateStatus.mutate({ id: task.id, status: 'dropped' });
         break;
     }
   }
@@ -138,17 +134,6 @@ export function useTriageQueue() {
     setHistory((h) => h.slice(0, -1));
 
     switch (last.action) {
-      // ponytail: dropped tasks are re-created on undo (new id, history lost) —
-      // recreating is the lazy inverse of delete; a soft-delete/restore would
-      // preserve identity, add if undo-after-drop ever needs to be exact. The
-      // queue only gets the *restored* task (real id from the server), not the
-      // stale one — acting on it again has to hit an id that still exists.
-      case 'drop':
-        createTask.mutate(
-          { ...taskToInput(last.task), status: 'needs_triage' },
-          { onSuccess: (restored) => setQueue((q) => [{ kind: 'task', task: restored }, ...(q ?? [])]) }
-        );
-        break;
       default:
         setQueue((q) => [{ kind: 'task', task: last.task }, ...(q ?? [])]);
         updateStatus.mutate({
