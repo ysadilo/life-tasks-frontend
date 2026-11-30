@@ -37,8 +37,6 @@ interface Stored {
   /** Moment ids; per-board ones are `${id}:${boardId}`. */
   shown: string[];
   added: number;
-  /** Tasks finished today, per board. */
-  done: Record<string, number>;
   lastVisit: string;
   /** Planned minutes on Today per day, last LOAD_DAYS days; the average of the earlier ones is the "usual". */
   loads: Record<string, number>;
@@ -52,7 +50,6 @@ const fresh = (stored?: Partial<Stored>): Stored => {
     day,
     shown: sameDay ? (stored?.shown ?? []) : [],
     added: sameDay ? (stored?.added ?? 0) : 0,
-    done: sameDay && typeof stored?.done === 'object' ? stored.done : {},
     lastVisit: stored?.lastVisit ?? day,
     loads: stored?.loads ?? {},
   };
@@ -91,9 +88,15 @@ const seen = new Set<string>();
 export function tryAppear(id: MomentId, boardId?: string): boolean {
   const key = boardId ? `${id}:${boardId}` : id;
   if (seen.has(key)) return true;
+  if (!claim(id, key)) return false;
+  seen.add(key);
+  return true;
+}
+
+/** The rules without the page-load allowance: true only the first time today. */
+function claim(id: MomentId, key: string): boolean {
   const state = load();
   if (!modeAllows(state.mode, id) || state.shown.includes(key) || state.shown.length >= MAX_PER_DAY) return false;
-  seen.add(key);
   save({ ...state, shown: [...state.shown, key] });
   return true;
 }
@@ -107,19 +110,13 @@ export function bumpAdded(allow: (id: MomentId) => boolean = () => true): Moment
   return MILESTONES.includes(count) && allow(id) && tryAppear(id) ? id : null;
 }
 
-/** Counts a task finished today on `boardId`; returns the milestone moment when it is that board's 3rd, 6th or 10th. */
-export function bumpDone(boardId: string): MomentId | null {
-  const state = load();
-  const count = (state.done[boardId] ?? 0) + 1;
-  save({ ...state, done: { ...state.done, [boardId]: count } });
+/**
+ * `count` = tasks actually done today on `boardId` right after a completion; returns the milestone moment at 3, 6 or 10,
+ * once per day (un-doing and re-doing the 3rd, or reflecting on it, doesn't bring the dog back).
+ */
+export function doneMilestone(boardId: string, count: number): MomentId | null {
   const id = `done${count}` as MomentId;
-  return MILESTONES.includes(count) && tryAppear(id, boardId) ? id : null;
-}
-
-/** A finished task was un-done: take it back out of the board's count. */
-export function unbumpDone(boardId: string) {
-  const state = load();
-  save({ ...state, done: { ...state.done, [boardId]: Math.max(0, (state.done[boardId] ?? 0) - 1) } });
+  return MILESTONES.includes(count) && claim(id, `${id}:${boardId}`) ? id : null;
 }
 
 let returned: boolean | undefined;

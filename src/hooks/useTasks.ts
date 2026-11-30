@@ -2,9 +2,9 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { api } from '../lib/api';
 import { peek } from '../components/ui';
 import { getActiveBoardId } from '../lib/activeBoard';
-import { bumpAdded, bumpDone, unbumpDone } from '../lib/samoyed';
-import { localDayAsUTC, localISODate, useLocalToday } from '../lib/dateUtils';
-import { occurrenceISO } from '../lib/recurrence';
+import { bumpAdded, doneMilestone } from '../lib/samoyed';
+import { isSameDay, localDayAsUTC, localISODate, useLocalToday } from '../lib/dateUtils';
+import { hasOccurrenceOn, isOccurrenceDone, occurrenceISO } from '../lib/recurrence';
 import type { Energy, Feeling, LifeAreaId, Priority, Recurrence, RecurrenceUnit, Task, TaskStatus } from '../models';
 
 /** Task changes also add entries to a shared board's activity feed. */
@@ -15,21 +15,38 @@ function invalidateTasks(queryClient: QueryClient) {
   ]);
 }
 
-/** Counts a completion (or takes one back) in the active board's Samoyed tally. */
-function tallyDone(done: boolean) {
+const byStatusQuery = (status: TaskStatus, today: string) => ({
+  queryKey: ['tasks', { status, today }],
+  queryFn: () => api.get<Task[]>(`/tasks?status=${status}&today=${today}`),
+});
+
+const recurringQuery = (today: string) => ({
+  queryKey: ['tasks', { recurring: true, today }],
+  queryFn: () => api.get<Task[]>(`/tasks?recurring=true&today=${today}`),
+});
+
+/**
+ * After a completion: refreshes the task lists, counts what is actually done today on the board (as Today's done list
+ * does — so deletes, undos and other devices are reflected) and lets the dog peek on the 3rd, 6th or 10th.
+ */
+async function countDoneToday(queryClient: QueryClient) {
   const boardId = getActiveBoardId() ?? '';
-  if (!done) return unbumpDone(boardId);
-  const milestone = bumpDone(boardId);
+  await invalidateTasks(queryClient);
+  const today = localISODate();
+  const day = new Date();
+  const [done, recurring] = await Promise.all([
+    queryClient.fetchQuery(byStatusQuery('done', today)),
+    queryClient.fetchQuery(recurringQuery(today)),
+  ]);
+  const count =
+    done.filter((t) => t.completedAt && isSameDay(new Date(t.completedAt), day)).length +
+    recurring.filter((t) => hasOccurrenceOn(t, day) && isOccurrenceDone(t, day)).length;
+  const milestone = doneMilestone(boardId, count);
   if (milestone) peek.show(milestone);
 }
 
-/** The cached status of a task, to tell a real done/un-done change from a re-save (e.g. adding a check-in). */
-function cachedStatus(queryClient: QueryClient, id: string) {
-  return queryClient
-    .getQueriesData<Task[]>({ queryKey: ['tasks'] })
-    .flatMap(([, tasks]) => tasks ?? [])
-    .find((t) => t.id === id)?.status;
-}
+/** Fire-and-forget: a failed refetch only means no peek this time. */
+const refreshAfterDone = (queryClient: QueryClient) => countDoneToday(queryClient).catch(() => {});
 
 export type ResolveMissedAction = 'done' | 'dismiss' | 'addToday';
 
@@ -76,10 +93,7 @@ export function taskToInput(task: Task): TaskInput {
  *  and recurring missed-occurrence detection (see the tasks-backend repo). */
 export function useTasksByStatus(status: TaskStatus) {
   const today = useLocalToday();
-  return useQuery({
-    queryKey: ['tasks', { status, today }],
-    queryFn: () => api.get<Task[]>(`/tasks?status=${status}&today=${today}`),
-  });
+  return useQuery(byStatusQuery(status, today));
 }
 
 export function useTasksInRange(from: string, to: string) {
@@ -92,10 +106,7 @@ export function useTasksInRange(from: string, to: string) {
 /** Recurring series (the calendar/Today expand their virtual occurrences). */
 export function useRecurringTasks() {
   const today = useLocalToday();
-  return useQuery({
-    queryKey: ['tasks', { recurring: true, today }],
-    queryFn: () => api.get<Task[]>(`/tasks?recurring=true&today=${today}`),
-  });
+  return useQuery(recurringQuery(today));
 }
 
 export function useToggleOccurrence() {
@@ -122,8 +133,8 @@ export function useToggleOccurrence() {
         occurrenceMinutes: actualMinutes,
       }),
     onSuccess: (_task, { done }) => {
-      tallyDone(done);
-      invalidateTasks(queryClient);
+      if (done) refreshAfterDone(queryClient);
+      else invalidateTasks(queryClient);
     },
   });
 }
@@ -168,11 +179,9 @@ export function useUpdateTaskStatus() {
         `/tasks/${id}?today=${localISODate()}`,
         patch.status === 'today' ? { ...patch, todayDate: localDayAsUTC() } : patch
       ),
-    onSuccess: (_task, { id, status }) => {
-      const wasDone = cachedStatus(queryClient, id) === 'done';
-      if (status === 'done' && !wasDone) tallyDone(true);
-      else if (status !== 'done' && wasDone) tallyDone(false);
-      invalidateTasks(queryClient);
+    onSuccess: (_task, { status }) => {
+      if (status === 'done') refreshAfterDone(queryClient);
+      else invalidateTasks(queryClient);
     },
   });
 }
