@@ -37,7 +37,7 @@ export function AppliedFilters({ filters, onChange, summary, inline = false }: A
   }[] = [
     ...PRIORITIES.filter((p) => filters.priorities.includes(p)).map((p) => ({
       key: p,
-      label: p,
+      label: t(`taskForm.priorityOption.${p}`),
       priority: p,
       rampKey: priorityRampKey(p),
       onRemove: () => onChange({ ...filters, priorities: without(filters.priorities, p) }),

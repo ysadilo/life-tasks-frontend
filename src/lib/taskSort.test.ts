@@ -3,9 +3,9 @@ import { sortTasks, toSortBy } from './taskSort';
 import type { LifeArea, Task } from '../models';
 
 const tasks = [
-  { id: 'a', priority: 'P3', energy: 'low', areaId: 'work' },
-  { id: 'b', energy: 'high', areaId: 'home' },
-  { id: 'c', priority: 'P1' },
+  { id: 'a', priority: 'low', energy: 'light', areaId: 'work' },
+  { id: 'b', energy: 'heavy', areaId: 'home' },
+  { id: 'c', priority: 'high' },
 ] as Task[];
 const areas = [
   { id: 'home', order: 0 },

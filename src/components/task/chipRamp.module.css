@@ -4,28 +4,22 @@
  * Shared by MetaChip and the task form's option selectors.
  */
 
-.priorityP1 {
-  background: var(--chip-priority-p1-bg);
-  border-color: var(--chip-priority-p1-border);
-  color: var(--chip-priority-p1-text);
+.priorityHigh {
+  background: var(--chip-priority-high-bg);
+  border-color: var(--chip-priority-high-border);
+  color: var(--chip-priority-high-text);
 }
 
-.priorityP2 {
-  background: var(--chip-priority-p2-bg);
-  border-color: var(--chip-priority-p2-border);
-  color: var(--chip-priority-p2-text);
+.priorityMedium {
+  background: var(--chip-priority-medium-bg);
+  border-color: var(--chip-priority-medium-border);
+  color: var(--chip-priority-medium-text);
 }
 
-.priorityP3 {
-  background: var(--chip-priority-p3-bg);
-  border-color: var(--chip-priority-p3-border);
-  color: var(--chip-priority-p3-text);
-}
-
-.priorityP4 {
-  background: var(--chip-priority-p4-bg);
-  border-color: var(--chip-priority-p4-border);
-  color: var(--chip-priority-p4-text);
+.priorityLow {
+  background: var(--chip-priority-low-bg);
+  border-color: var(--chip-priority-low-border);
+  color: var(--chip-priority-low-text);
 }
 
 .energyLow {

@@ -205,7 +205,7 @@ export function effortOf(completions: Completion[], range: InsightRange, now: Da
 // ---------- 3. Energy ----------
 
 export function energyCounts(completions: Completion[]): Record<Energy, number> {
-  const counts: Record<Energy, number> = { low: 0, medium: 0, high: 0 };
+  const counts: Record<Energy, number> = { light: 0, moderate: 0, heavy: 0 };
   for (const c of completions) if (c.energy) counts[c.energy]++;
   return counts;
 }

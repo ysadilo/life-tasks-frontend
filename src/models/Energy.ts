@@ -1,1 +1,1 @@
-export type Energy = 'low' | 'medium' | 'high';
+export type Energy = 'light' | 'moderate' | 'heavy';

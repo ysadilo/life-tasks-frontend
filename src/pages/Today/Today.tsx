@@ -49,7 +49,7 @@ import { dueUrgency } from '../../lib/taskDates';
 import { inMyTriage } from '../../lib/triageScope';
 import { ASSIGNEE_VIEWS, canActOn, matchesAssigneeView, type AssigneeView } from '../../lib/assigneeView';
 import { getSamoyedMode, isHeavyDay, tryAppear, welcomeBack, type MomentId } from '../../lib/samoyed';
-import { PRIORITY_RANK } from '../../lib/priority';
+import { PRIORITIES, PRIORITY_RANK } from '../../lib/priority';
 import { formatMinutes } from '../../lib/taskMeta';
 import { SORT_OPTIONS, sortTasks, toSortBy, type SortBy } from '../../lib/taskSort';
 import type { Task } from '../../models';
@@ -185,7 +185,7 @@ export default function Today() {
     if (!openTasks || !doneTasks) return null;
     const planned = [...sortedOpenTasks, ...doneToday].reduce((sum, task) => sum + (task.estimatedMinutes ?? 0), 0);
     if (!isHeavyDay(planned) || !tryAppear('heavyDay')) return null;
-    const rank = (task: Task) => (task.priority ? PRIORITY_RANK[task.priority] : PRIORITY_RANK.P4 + 1);
+    const rank = (task: Task) => (task.priority ? PRIORITY_RANK[task.priority] : PRIORITIES.length);
     const movable = sortedOpenTasks.filter((task) => !task.recurrence && !dueUrgency(task));
     return movable.sort((a, b) => rank(b) - rank(a) || (b.dueDate ?? '9').localeCompare(a.dueDate ?? '9'))[0] ?? null;
   }, [openTasks, doneTasks, sortedOpenTasks, doneToday]);
