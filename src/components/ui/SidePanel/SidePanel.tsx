@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { MOBILE_QUERY } from '../../../hooks/useIsMobile';
+import { hasCloseWatcher, useCloseWatcher } from '../../../hooks/useCloseWatcher';
 import styles from './SidePanel.module.css';
 
 const EXIT_MS = 250;
@@ -51,8 +52,10 @@ export function SidePanel({
   fit = false,
   children,
 }: SidePanelProps) {
+  // Android back closes the sheet instead of navigating away; CloseWatcher also handles Escape.
+  useCloseWatcher(open, onClose);
   useEffect(() => {
-    if (!open) return;
+    if (!open || hasCloseWatcher) return;
     const onKeyDown = (e: KeyboardEvent) => {
       // A nested dialog (e.g. the link editor) owns Escape while it is open.
       if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) onClose();

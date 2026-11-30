@@ -20,7 +20,7 @@ export function InfoPopover({ label, shows, counted, dismissLabel }: InfoPopover
   const bubbleRef = useRef<HTMLSpanElement>(null);
   const id = useId();
   const close = useCallback(() => setOpen(false), []);
-  useOutsideClick(ref, close);
+  useOutsideClick(ref, close, open);
 
   // Keep the bubble inside the viewport; the arrow keeps pointing at the icon.
   useLayoutEffect(() => {

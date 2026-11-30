@@ -84,7 +84,7 @@ export function AvatarMenu({ avatarClassName }: { avatarClassName?: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
-  useOutsideClick(ref, close);
+  useOutsideClick(ref, close, open);
 
   return (
     <div ref={ref} className={styles.avatarMenuWrap}>
