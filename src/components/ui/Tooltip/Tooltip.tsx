@@ -15,7 +15,7 @@ export function Tooltip({ text, children }: TooltipProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const id = useId();
   const close = useCallback(() => setOpen(false), []);
-  useOutsideClick(ref, close);
+  useOutsideClick(ref, close, open);
   // Touch fires emulated hover too — only a real mouse should open/close on hover.
   const onHover = (show: boolean) => (e: PointerEvent) => e.pointerType === 'mouse' && setOpen(show);
   if (!text) return children;

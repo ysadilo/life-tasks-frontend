@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useOutsideClick } from '../../../hooks/useOutsideClick';
+import { hasCloseWatcher } from '../../../hooks/useCloseWatcher';
 import styles from './MenuButton.module.css';
 
 export interface MenuItem {
@@ -32,8 +33,8 @@ export function MenuButton({ label, items, className }: MenuButtonProps) {
       ref={ref}
       className={[styles.wrap, className].filter(Boolean).join(' ')}
       onKeyDown={(e) => {
-        // Escape closes just the menu, not a sheet or dialog around it.
-        if (e.key === 'Escape' && open) e.preventDefault();
+        // Escape closes just the menu, not a sheet or dialog around it (CloseWatcher already does that).
+        if (!hasCloseWatcher && e.key === 'Escape' && open) e.preventDefault();
       }}
     >
       <button
