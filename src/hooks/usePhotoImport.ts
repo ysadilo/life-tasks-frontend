@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { resizeImage } from '../lib/resizeImage';
 import { localISODate } from '../lib/dateUtils';
-import type { TaskDraft } from '../lib/quickAdd';
+import type { TaskDraft } from '../lib/taskDraft';
 import type { Energy, LifeAreaId, Priority, Recurrence } from '../models';
 
 /** What POST /tasks/from-photo returns for each task it found. */

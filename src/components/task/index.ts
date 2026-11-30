@@ -22,5 +22,3 @@ export { leaveThen } from './taskLeavingStore';
 export { taskForm } from './taskFormStore';
 export { RecurrenceIcon } from './RecurrenceIcon';
 export { taskPreview } from './taskPreviewStore';
-export { QuickAddModal } from './QuickAddModal';
-export { quickAdd } from './quickAddStore';

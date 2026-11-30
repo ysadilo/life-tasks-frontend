@@ -22,12 +22,12 @@ import {
   DEFAULT_NOTIFY_TIME,
   NOTIFY_DAYS_BEFORE,
   draftToInput,
+  mustBeBacklog,
   mustBeToday,
   type TaskDraft,
-} from '../../../lib/quickAdd';
+} from '../../../lib/taskDraft';
 import { PRIORITIES } from '../../../lib/priority';
 import { lifeAreaColorVar } from '../../../lib/lifeAreas';
-import { useLocalToday } from '../../../lib/dateUtils';
 import { RECURRENCES, RECURRENCE_UNITS, MAX_CUSTOM_INTERVAL, isValidCustomInterval } from '../../../lib/recurrence';
 import { ENERGIES } from '../../../lib/taskMeta';
 import type { Energy, LifeAreaId, Priority, Recurrence, RecurrenceUnit, Task, TaskStatus } from '../../../models';
@@ -125,6 +125,7 @@ function PhotoBatch({
       photoUrl={photoUrl}
       count={flow.count}
       canBacklog={flow.canBacklog}
+      canToday={flow.canToday}
       pending={flow.pending}
       failed={flow.failed}
       onToggle={flow.toggle}
@@ -156,7 +157,6 @@ function TaskForm({
   const { t } = useTranslation();
   const { data: lifeAreas } = useLifeAreas();
   const board = useBoardMembers();
-  const today = useLocalToday();
   const isEdit = task != null;
 
   const [title, setTitle] = useState(task?.title ?? draft?.title ?? '');
@@ -216,8 +216,8 @@ function TaskForm({
     notifyTime,
   });
   const dueToday = mustBeToday(currentDraft());
-  // A new task dated after today is headed for the backlog: that becomes the primary action.
-  const dueLater = !!dueDate && dueDate > today;
+  // A new task dated after today is headed for the backlog: that becomes the primary action, and Today is muted.
+  const dueLater = mustBeBacklog(currentDraft());
   // aria-disabled (not disabled) so a tap still reaches the button and shows the tooltip.
   const toBacklog = () => !dueToday && save('backlog');
 
@@ -494,9 +494,11 @@ function TaskForm({
           </Button>
         ) : dueLater ? (
           <>
-            <Button type="button" variant="secondary" disabled={blocked} onClick={() => save('today')}>
-              {t('taskForm.addToToday')}
-            </Button>
+            <Tooltip text={t('taskForm.todayLaterHint')}>
+              <Button type="button" variant="secondary" disabled={blocked} aria-disabled>
+                {t('taskForm.addToToday')}
+              </Button>
+            </Tooltip>
             {backlogButton('primary')}
           </>
         ) : (
