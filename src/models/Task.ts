@@ -34,6 +34,8 @@ export interface Task {
   missedDates?: string[];
   /** Occurrence day(s) (ISO) forced onto Today outside the normal cadence. */
   extraTodayDates?: string[];
+  /** Occurrence days (ISO) skipped with "Skip today": dropped from the series, not done. */
+  skippedDates?: string[];
   completedAt?: string | null;
   createdAt?: string;
   /** Optional check-in, captured when finishing the task or added later with Reflect. */

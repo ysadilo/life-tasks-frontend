@@ -128,6 +128,17 @@ export function useToggleOccurrence() {
   });
 }
 
+/** Skips (or un-skips) one occurrence day of a recurring series: it drops out of that day, without counting as done. */
+export function useSkipOccurrence() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, date, skipped }: { id: string; date: string; skipped: boolean }) =>
+      api.patch<Task>(`/tasks/${id}`, { occurrenceDate: date, occurrenceSkipped: skipped }),
+    onSuccess: () => invalidateTasks(queryClient),
+  });
+}
+
 export function useResolveMissedOccurrence() {
   const queryClient = useQueryClient();
 

@@ -155,6 +155,7 @@ export default function Backlog() {
                     left: {
                       label: t('task.swipe.delete'),
                       tone: 'danger',
+                      icon: 'trash',
                       onAction: () => deleteTask(task),
                     },
                     // A recurring series is forced to the backlog by the BE, so it can't move to Today.
@@ -162,7 +163,8 @@ export default function Backlog() {
                       ? { label: t('task.swipe.cantMove'), tone: 'blocked' }
                       : {
                           label: t('task.swipe.toToday'),
-                          tone: 'neutral',
+                          tone: 'active',
+                          icon: 'today',
                           onAction: () => updateStatus.mutateAsync({ id: task.id, status: 'today' }),
                         },
                   }}
