@@ -18,7 +18,7 @@ import { Input } from '../ui/Input';
 import { Switch } from '../ui/Switch';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { MenuButton, type MenuItem } from '../ui/MenuButton';
-import { SidePanel } from '../ui/SidePanel';
+import { PanelClose, SidePanel } from '../ui/SidePanel';
 import { toast } from '../ui/Toast';
 import { useBoardMuted } from '../../hooks/useBoardMutes';
 import { BoardTile, MemberAvatar } from './BoardTile';
@@ -258,6 +258,7 @@ function BoardRow({ board, canDelete }: { board: Board; canDelete: boolean }) {
                 <span className={styles.sheetName}>{board.name}</span>
                 <span className={styles.meta}>{owner ? `${meta} · ${t('board.ownerMeta')}` : meta}</span>
               </span>
+              <PanelClose label={t('board.close')} onClick={() => setSheetOpen(false)} />
             </div>
             <div>
               {actions.map((action) =>

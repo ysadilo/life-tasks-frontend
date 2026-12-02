@@ -295,7 +295,12 @@ function TaskForm({
           isEdit ? (
             <PanelClose label={t('taskForm.close')} onClick={onClose} />
           ) : (
-            !onDone && <PhotoImportButton presetDate={presetDate} />
+            !onDone && (
+              <>
+                <PhotoImportButton presetDate={presetDate} />
+                <PanelClose label={t('taskForm.close')} onClick={onClose} />
+              </>
+            )
           )
         }
       />
