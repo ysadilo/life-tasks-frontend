@@ -178,30 +178,26 @@
   color: var(--color-active-text);
 }
 
-/* v7 phones: the filters slide up as a bottom sheet with a grab handle. */
+.sheet {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 28px;
+}
+
+.sheetFooter {
+  flex: none;
+  padding: 12px 28px 20px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
 @media (max-width: 768px) {
-  dialog.sheet {
-    width: 100%;
-    max-width: 100%;
-    max-height: 92dvh;
-    margin: auto 0 0;
-    border-bottom: 0;
-    border-radius: 24px 24px 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
+  .sheet {
+    padding: 4px 22px 16px;
   }
 
-  dialog.sheet[open] {
-    animation: var(--kf-sheet-up) var(--dur-base) var(--ease-out);
-  }
-
-  dialog.sheet > div::before {
-    content: '';
-    align-self: center;
-    width: 36px;
-    height: 4px;
-    margin: -12px 0 -4px;
-    border-radius: 2px;
-    background: var(--color-border);
+  .sheetFooter {
+    padding: 12px 22px 16px;
   }
 }
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from '../../ui/Button';
-import { Modal } from '../../ui/Modal';
+import { SidePanel } from '../../ui/SidePanel';
 import { useTranslation } from 'react-i18next';
 import { SectionLabel } from '../../ui/SectionLabel';
 import { PriorityFlag } from '../MetaChip';
@@ -196,21 +196,26 @@ interface FilterSheetProps<T extends string> extends FilterPanelProps<T> {
   matchCount: number;
 }
 
-/** Where the rail is hidden: the same panel in a sheet (a bottom sheet on phones), with Clear all and "Show N tasks". */
+/** Where the rail is hidden: the same panel in a slide-over (a draggable bottom sheet on phones), with Clear all and "Show N tasks". */
 export function FilterSheet<T extends string>({ open, onClose, matchCount, ...panel }: FilterSheetProps<T>) {
   const { t } = useTranslation();
   return (
-    <Modal
+    <SidePanel
       open={open}
       onClose={onClose}
       title={t('filters.title')}
-      className={styles.sheet}
+      closeLabel={t('taskForm.close')}
       headerAction={<ClearAll onClear={() => panel.onChange(EMPTY_TASK_FILTERS)} />}
+      fit
     >
-      <FilterPanel {...panel} />
-      <Button variant="primary" className={styles.showTasks} onClick={onClose}>
-        {t('filters.showTasks', { count: matchCount })}
-      </Button>
-    </Modal>
+      <div className={styles.sheet}>
+        <FilterPanel {...panel} />
+      </div>
+      <div className={styles.sheetFooter}>
+        <Button variant="primary" className={styles.showTasks} onClick={onClose}>
+          {t('filters.showTasks', { count: matchCount })}
+        </Button>
+      </div>
+    </SidePanel>
   );
 }

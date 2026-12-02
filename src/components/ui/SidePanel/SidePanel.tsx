@@ -95,7 +95,9 @@ export function SidePanel({
     onPointerUp: () => {
       if (dragStart.current == null) return;
       dragStart.current = null;
-      if (dragY > DISMISS_DRAG_PX) onClose();
+      // A short (`fit`) sheet sits near the screen's bottom edge, so it can't travel the full distance.
+      const height = panelRef.current?.offsetHeight ?? Infinity;
+      if (dragY > Math.min(DISMISS_DRAG_PX, height * 0.3)) onClose();
       else setDragY(0);
     },
     onPointerCancel: () => {
