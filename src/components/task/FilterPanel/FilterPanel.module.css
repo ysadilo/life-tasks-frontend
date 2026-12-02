@@ -46,9 +46,9 @@
 }
 
 .segment {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
-  padding: 0 4px;
+  padding: 0 6px;
   height: 30px;
   display: flex;
   align-items: center;
@@ -68,21 +68,6 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   font-weight: 600;
   color: var(--color-text);
-}
-
-/* Multi-select segments (priority) light up acid, like filter chips. */
-.segmentAcid {
-  flex: 1 1 auto;
-}
-
-.segmentAcid[aria-pressed='true'] {
-  background: var(--color-active);
-  box-shadow: none;
-  color: var(--color-active-text);
-}
-
-.segmentAcid[aria-pressed='true'] .count {
-  color: inherit;
 }
 
 .chips {
@@ -110,10 +95,8 @@
 }
 
 .chip[aria-pressed='true'] {
-  border-color: var(--color-active);
-  background: var(--color-active);
+  border-color: var(--color-text);
   font-weight: 600;
-  color: var(--color-active-text);
 }
 
 .segment:focus-visible,
@@ -126,10 +109,6 @@
 .count {
   font: 500 12px/1 var(--font-sans);
   color: var(--color-text-muted);
-}
-
-.chip[aria-pressed='true'] .count {
-  color: inherit;
 }
 
 .dot {

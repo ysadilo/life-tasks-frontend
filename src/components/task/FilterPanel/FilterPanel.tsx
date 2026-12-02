@@ -90,7 +90,7 @@ export function FilterPanel<T extends string>({
               key={p}
               type="button"
               aria-pressed={filters.priorities.includes(p)}
-              className={`${styles.segment} ${styles.segmentAcid}`}
+              className={styles.segment}
               onClick={() => onChange({ ...filters, priorities: toggle(filters.priorities, p) })}
             >
               <PriorityFlag priority={p} />
