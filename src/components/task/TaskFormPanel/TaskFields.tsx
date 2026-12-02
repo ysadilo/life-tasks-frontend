@@ -39,7 +39,8 @@ export function DateChips({ label, value, onChange }: DateChipsProps) {
         <ToggleChip selected={picked} onClick={openPicker}>
           {picked ? dayMonthLabel(value + 'T00:00:00', i18n.language) : t('taskForm.datePick')}
         </ToggleChip>
-        {/* Rendered (not display:none) so the native picker can open from it, anchored under the chip. */}
+        {/* Invisible input laid over the chip: iOS Safari only opens the calendar when the tap lands on the input itself.
+            The chip stays for keyboard users. */}
         <input
           ref={picker}
           type="date"
@@ -47,6 +48,7 @@ export function DateChips({ label, value, onChange }: DateChipsProps) {
           tabIndex={-1}
           aria-hidden
           value={value}
+          onClick={openPicker}
           onChange={(e) => onChange(e.target.value)}
         />
       </span>
