@@ -347,7 +347,13 @@
   "taskForm": {
     "newTitle": "Нове завдання",
     "added": "Додано: {{when}} · {{list}}",
-    "list": { "today": "Сьогодні", "backlog": "Беклог", "needs_triage": "Сортування", "done": "Виконано" },
+    "list": {
+      "today": "Сьогодні",
+      "backlog": "Беклог",
+      "needs_triage": "Сортування",
+      "done": "Виконано",
+      "dropped": "Відкинуто"
+    },
     "titlePlaceholder": "Що потрібно зробити?",
     "notes": "Нотатки",
     "descriptionPlaceholder": "Нотатки — посилання, телефони, як виглядатиме «готово»…",
@@ -639,6 +645,7 @@
     "overdue": "Раніше",
     "addTask": "Додати завдання",
     "anyTime": "Будь-коли",
+    "dropped": "Відкинуто",
     "emptyDay": "Нічого не заплановано",
     "routines_one": "{{count}} повторюване",
     "routines_few": "{{count}} повторювані",

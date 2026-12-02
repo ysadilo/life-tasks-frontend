@@ -20,14 +20,18 @@ export function TaskChip({ task, done: doneProp, time, onClick }: TaskChipProps)
   const { t } = useTranslation();
   const areas = useLifeAreaLookup();
   const done = doneProp ?? task.status === 'done';
+  const dropped = task.status === 'dropped';
   const overdue = !done && isOverdue(task);
   const area = task.areaId ? areas.get(task.areaId) : undefined;
 
-  const classes = [styles.chip, onClick ? styles.clickable : '', done ? styles.done : ''].filter(Boolean).join(' ');
+  const classes = [styles.chip, onClick ? styles.clickable : '', done || dropped ? styles.done : '']
+    .filter(Boolean)
+    .join(' ');
 
   const content = (
     <>
       {overdue && <span className={styles.overdueLabel}>{t('calendar.overdue')}</span>}
+      {dropped && <span className={styles.overdueLabel}>{t('calendar.dropped')}</span>}
       <span className={styles.title}>{task.title}</span>
       <span className={styles.meta}>
         {area && (
