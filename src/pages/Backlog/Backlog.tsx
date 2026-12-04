@@ -19,6 +19,7 @@ import { useLifeAreas } from '../../hooks/useLifeAreas';
 import { usePreferences } from '../../hooks/usePreferences';
 import { useTaskFilters } from '../../hooks/useTaskFilters';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import { useRunSearch } from '../../hooks/useTaskSearch';
 import { useBoardMembers } from '../../hooks/useBoards';
 import { tryAppear } from '../../lib/samoyed';
 import { groupTasks, type GroupBy } from '../../lib/taskGrouping';
@@ -50,6 +51,7 @@ export default function Backlog() {
   const updateStatus = useUpdateTaskStatus();
   const deleteTask = useDeleteTaskWithUndo();
   const [search, setSearch] = useState('');
+  const runSearch = useRunSearch();
   const { filters, setFilters } = useTaskFilters();
   const [sheetOpen, setSheetOpen] = useState(false);
   const isMobile = useIsMobile();
@@ -63,17 +65,14 @@ export default function Backlog() {
   if (error) return <PageState>{t('backlog.error')}</PageState>;
 
   const allTasks = tasks ?? [];
-  const query = search.trim().toLowerCase();
-  const filteredTasks = allTasks.filter(
-    (task) => task.title.toLowerCase().includes(query) && matchesFilters(task, filters)
-  );
+  const filteredTasks = allTasks.filter((task) => matchesFilters(task, filters));
   const filterCount = activeFilterCount(filters);
   const groups = groupTasks(filteredTasks, groupBy, areas ?? []);
   // One date column for the whole list, so titles line up across groups; none when nothing has a date.
   const showDates = filteredTasks.some((task) => task.dueDate);
 
-  const napping = allTasks.length === 0 && !search && !filterCount && tryAppear('emptyBacklog');
-  const narrowed = !!search || filterCount > 0;
+  const napping = allTasks.length === 0 && !filterCount && tryAppear('emptyBacklog');
+  const narrowed = filterCount > 0;
   const subtitle = t('backlog.subtitle', { count: allTasks.length });
   const filterSummary = (
     <AppliedFilters
@@ -105,7 +104,7 @@ export default function Backlog() {
           subtitle={isMobile ? undefined : subtitle}
           tools={
             <>
-              <SearchField value={search} onChange={setSearch} label={t('backlog.searchPlaceholder')} />
+              <SearchField value={search} onChange={setSearch} onSubmit={runSearch} label={t('search.placeholder')} />
               <FiltersButton filters={filters} onClick={() => setSheetOpen(true)} />
             </>
           }

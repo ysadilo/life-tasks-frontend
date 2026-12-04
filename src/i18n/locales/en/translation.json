@@ -15,8 +15,19 @@
     "account": "Account and settings"
   },
   "search": {
+    "placeholder": "Search tasks",
     "cancel": "Cancel",
-    "clear": "Clear search"
+    "clear": "Clear search",
+    "loading": "Loading tasks…",
+    "scopeLabel": "Search in",
+    "scope": { "all": "All", "today": "Today", "backlog": "Backlog", "routines": "Routines", "done": "Done" },
+    "recent": "Recent",
+    "clearRecent": "Clear",
+    "removeRecent": "Remove {{query}} from recent searches",
+    "hint": "Search looks through Today, Backlog, Routines and Done.",
+    "noResults": "No tasks match “{{query}}”",
+    "noResultsHint": "Check the spelling, or add it as a new task.",
+    "addToToday": "Add “{{query}}” to Today"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -473,7 +484,6 @@
     "summaryTime": "about {{time}}",
     "summaryShared_one": "{{count}} task across {{people}} people",
     "summaryShared_other": "{{count}} tasks across {{people}} people",
-    "searchPlaceholder": "Search today",
     "upNext": "Up next",
     "triageCount_one": "{{count}} task",
     "triageCount_other": "{{count}} tasks",
@@ -553,7 +563,6 @@
     "title": "Backlog",
     "subtitle_one": "{{count}} task planned for later",
     "subtitle_other": "{{count}} tasks planned for later",
-    "searchPlaceholder": "Search backlog",
     "groupBy": "Group by",
     "plannedPerWeek": "Planned per week",
     "group": {
@@ -568,7 +577,7 @@
     "loading": "Loading backlog…",
     "error": "Couldn't load the backlog. Is the API running?",
     "emptyTitle": "Nothing in the backlog",
-    "emptyNoResults": "No tasks match your search.",
+    "emptyNoResults": "No tasks match your filters.",
     "emptyDefault": "Nothing parked here. Add a task, or enjoy the rare quiet.",
     "otherGroup": "Other"
   },

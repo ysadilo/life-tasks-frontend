@@ -9,6 +9,7 @@ import { ReminderIcon } from '../ReminderIcon';
 import { AssigneeChip } from '../../board';
 import { dueUrgency, type DueUrgency } from '../../../lib/taskDates';
 import { htmlToText } from '../../../lib/richText';
+import { splitMatch } from '../../../lib/taskSearch';
 import { recurrenceLabel } from '../../../lib/recurrence';
 import { hasReminder, reminderLabel } from '../../../lib/reminder';
 import { useLifeAreaLookup } from '../../../hooks/useLifeAreas';
@@ -45,6 +46,8 @@ interface TaskRowProps {
   inline?: boolean;
   rowRef?: (el: HTMLDivElement | null) => void;
   dragHandleProps?: DragHandleProps;
+  /** Marks this text in the title (search results). */
+  highlight?: string;
 }
 
 function dueLabelKey(urgency: DueUrgency): string {
@@ -72,6 +75,7 @@ export function TaskRow({
   inline = false,
   rowRef,
   dragHandleProps,
+  highlight,
 }: TaskRowProps) {
   const { t, i18n } = useTranslation();
   const leaving = useIsLeaving(task.id);
@@ -93,6 +97,16 @@ export function TaskRow({
       task.createdVia);
   const swiped = swipe && !dragHandleProps;
   const onClick = openOnRowClick(onOpen);
+  const match = highlight ? splitMatch(task.title, highlight) : null;
+  const title = match ? (
+    <>
+      {match[0]}
+      <mark className={styles.match}>{match[1]}</mark>
+      {match[2]}
+    </>
+  ) : (
+    task.title
+  );
   const rowClassName = [
     styles.row,
     inline && styles.inline,
@@ -130,10 +144,10 @@ export function TaskRow({
         <span className={done ? `${styles.title} ${styles.done}` : styles.title}>
           {onOpen ? (
             <button type="button" className={styles.titleButton} onClick={onOpen}>
-              {task.title}
+              {title}
             </button>
           ) : (
-            task.title
+            title
           )}
         </span>
         {task.description && <span className={styles.description}>{htmlToText(task.description)}</span>}

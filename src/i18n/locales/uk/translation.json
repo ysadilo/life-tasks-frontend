@@ -15,8 +15,19 @@
     "account": "Обліковий запис і налаштування"
   },
   "search": {
+    "placeholder": "Пошук завдань",
     "cancel": "Скасувати",
-    "clear": "Очистити пошук"
+    "clear": "Очистити пошук",
+    "loading": "Завантажуємо завдання…",
+    "scopeLabel": "Де шукати",
+    "scope": { "all": "Усі", "today": "Сьогодні", "backlog": "Беклог", "routines": "Рутини", "done": "Виконані" },
+    "recent": "Нещодавні",
+    "clearRecent": "Очистити",
+    "removeRecent": "Прибрати {{query}} з нещодавніх пошуків",
+    "hint": "Пошук охоплює Сьогодні, Беклог, Рутини та Виконані.",
+    "noResults": "Жодне завдання не відповідає «{{query}}»",
+    "noResultsHint": "Перевірте написання або додайте нове завдання.",
+    "addToToday": "Додати «{{query}}» на сьогодні"
   },
   "dashboard": {
     "title": "Дашборд",
@@ -522,7 +533,6 @@
     "summaryShared_few": "{{count}} завдання · учасників: {{people}}",
     "summaryShared_many": "{{count}} завдань · учасників: {{people}}",
     "summaryShared_other": "{{count}} завдання · учасників: {{people}}",
-    "searchPlaceholder": "Пошук на сьогодні",
     "upNext": "Далі",
     "triageCount_one": "{{count}} завдання",
     "triageCount_few": "{{count}} завдання",
@@ -616,7 +626,6 @@
     "subtitle_few": "{{count}} завдання на потім",
     "subtitle_many": "{{count}} завдань на потім",
     "subtitle_other": "{{count}} завдання на потім",
-    "searchPlaceholder": "Пошук у беклозі",
     "groupBy": "Групувати за",
     "plannedPerWeek": "Заплановано по тижнях",
     "group": {
@@ -631,7 +640,7 @@
     "loading": "Завантажуємо беклог…",
     "error": "Не вдалося завантажити беклог. API працює?",
     "emptyTitle": "У беклозі порожньо",
-    "emptyNoResults": "Жодне завдання не відповідає пошуку.",
+    "emptyNoResults": "Жодне завдання не відповідає фільтрам.",
     "emptyDefault": "Тут нічого не відкладено. Додайте завдання або насолоджуйтеся рідкісною тишею.",
     "otherGroup": "Інше"
   },

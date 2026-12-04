@@ -7,6 +7,7 @@ import { AuthLandingPage } from './pages/Auth';
 import Backlog from './pages/Backlog';
 import Today from './pages/Today';
 import Triage from './pages/Triage';
+import Search from './pages/Search';
 import CalendarPage from './pages/Calendar';
 import Dashboard from './pages/Dashboard';
 import Settings, { AgentsPage, BoardsPage, DeleteAccountPage, LifeAreasPage } from './pages/Settings';
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/today" element={<Today />} />
           <Route path="/triage" element={<Triage />} />
           <Route path="/backlog" element={<Backlog />} />
+          <Route path="/search" element={<Search />} />
           <Route path="/calendar" element={<Navigate to="/calendar/week" replace />} />
           <Route path="/calendar/:view" element={<CalendarPage />} />
           <Route path="/dashboard" element={<Dashboard />} />

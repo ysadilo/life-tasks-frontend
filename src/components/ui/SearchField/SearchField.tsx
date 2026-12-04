@@ -7,6 +7,10 @@ interface SearchFieldProps {
   onChange: (value: string) => void;
   /** Placeholder and accessible name, e.g. "Search today". */
   label: string;
+  /** Enter (the keyboard's search key) runs the search. */
+  onSubmit: (value: string) => void;
+  /** Keeps the field open (the Search page); Cancel calls this instead of clearing and folding it. */
+  onCancel?: () => void;
 }
 
 const magnifier = (size: number) => (
@@ -17,17 +21,20 @@ const magnifier = (size: number) => (
 );
 
 /**
- * v7 page search: magnifier, input and a "/" key hint; "/" anywhere on the page focuses it.
+ * v7 page search: magnifier, input and a "/" key hint; "/" anywhere on the page focuses it. Enter runs the search.
  * Inside a `[data-compact]` page header (phones, or a row too narrow for it) it shrinks to a magnifier; tapping that opens
  * the field with Cancel over the header, its nearest positioned ancestor.
  */
-export function SearchField({ value, onChange, label }: SearchFieldProps) {
+export function SearchField({ value, onChange, label, onSubmit, onCancel }: SearchFieldProps) {
   const { t } = useTranslation();
   const ref = useRef<HTMLInputElement>(null);
-  const [open, setOpen] = useState(false);
+  const pinned = !!onCancel;
+  const [open, setOpen] = useState(pinned);
 
   useEffect(() => {
-    if (open) ref.current?.focus();
+    // A pinned field that already holds a search keeps the keyboard closed.
+    if (open && !(pinned && value)) ref.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   // "/" jumps to search, unless the user is already typing somewhere.
@@ -44,6 +51,7 @@ export function SearchField({ value, onChange, label }: SearchFieldProps) {
   }, []);
 
   const cancel = () => {
+    if (onCancel) return onCancel();
     onChange('');
     setOpen(false);
   };
@@ -53,12 +61,22 @@ export function SearchField({ value, onChange, label }: SearchFieldProps) {
       <button type="button" className={styles.iconButton} aria-label={label} onClick={() => setOpen(true)}>
         {magnifier(21)}
       </button>
-      <div className={styles.overlay}>
+      <form
+        role="search"
+        className={styles.overlay}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!value.trim()) return;
+          ref.current?.blur();
+          onSubmit(value);
+        }}
+      >
         <label className={styles.search}>
           {magnifier(16)}
           <input
             ref={ref}
             type="search"
+            enterKeyHint="search"
             className={styles.input}
             aria-label={label}
             placeholder={label}
@@ -66,7 +84,7 @@ export function SearchField({ value, onChange, label }: SearchFieldProps) {
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && cancel()}
             // An empty compact search folds back when focus leaves it.
-            onBlur={() => !value && setOpen(false)}
+            onBlur={() => !value && !pinned && setOpen(false)}
           />
           {value && (
             <button
@@ -89,7 +107,7 @@ export function SearchField({ value, onChange, label }: SearchFieldProps) {
         <button type="button" className={styles.cancel} onClick={cancel}>
           {t('search.cancel')}
         </button>
-      </div>
+      </form>
     </div>
   );
 }
