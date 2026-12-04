@@ -42,6 +42,7 @@ import { useTaskFilters } from '../../hooks/useTaskFilters';
 import { useLifeAreas } from '../../hooks/useLifeAreas';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { useSkipTodayWithUndo } from '../../hooks/useSkipTodayWithUndo';
+import { useRunSearch } from '../../hooks/useTaskSearch';
 import { useManualOrder } from '../../hooks/useManualOrder';
 import { useDragReorder } from '../../hooks/useDragReorder';
 import { hasOccurrenceOn, isOccurrenceDone, occurrenceISO } from '../../lib/recurrence';
@@ -76,6 +77,7 @@ export default function Today() {
   const sortBy = toSortBy(preferences.todaySortBy);
   const { filters, setFilters } = useTaskFilters();
   const [search, setSearch] = useState('');
+  const runSearch = useRunSearch();
   const [sheetOpen, setSheetOpen] = useState(false);
   const isMobile = useIsMobile();
   const [greetingOpen, setGreetingOpen] = useState(true);
@@ -164,20 +166,17 @@ export default function Today() {
   }, [doneTasks, recurringToday, today]);
 
   // Mine / Everyone / Unassigned only exists on shared boards.
-  const query = search.trim().toLowerCase();
   const shown = (task: Task) =>
-    task.title.toLowerCase().includes(query) &&
-    matchesFilters(task, filters) &&
-    (!shared || matchesAssigneeView(task, assigneeView, me?.userId));
+    matchesFilters(task, filters) && (!shared || matchesAssigneeView(task, assigneeView, me?.userId));
   const filteredOpenTasks = useMemo(
     () => sortedOpenTasks.filter(shown),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sortedOpenTasks, query, filters, shared, assigneeView, me?.userId]
+    [sortedOpenTasks, filters, shared, assigneeView, me?.userId]
   );
   const filteredDoneToday = useMemo(
     () => doneToday.filter(shown),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [doneToday, query, filters, shared, assigneeView, me?.userId]
+    [doneToday, filters, shared, assigneeView, me?.userId]
   );
   const filterCount = activeFilterCount(filters);
 
@@ -214,7 +213,7 @@ export default function Today() {
       ]
         .filter(Boolean)
         .join(' · ');
-  const narrowed = !!query || filterCount > 0;
+  const narrowed = filterCount > 0;
   const filterSummary = (
     <AppliedFilters
       filters={filters}
@@ -250,7 +249,7 @@ export default function Today() {
           subtitle={isMobile ? undefined : summary}
           tools={
             <>
-              <SearchField value={search} onChange={setSearch} label={t('today.searchPlaceholder')} />
+              <SearchField value={search} onChange={setSearch} onSubmit={runSearch} label={t('search.placeholder')} />
               <FiltersButton filters={filters} onClick={() => setSheetOpen(true)} />
             </>
           }

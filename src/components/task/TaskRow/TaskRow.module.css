@@ -222,3 +222,12 @@
     opacity: 1;
   }
 }
+
+/* v7 search: the matched part of the title. */
+.match {
+  background: var(--color-active);
+  /* Slate on acid in both themes, as in the design. */
+  color: #2e3439;
+  border-radius: 3px;
+  padding: 0 1px;
+}
