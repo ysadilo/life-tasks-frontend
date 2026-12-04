@@ -11,6 +11,7 @@ import {
   useSetBoardCover,
   useClearBoardCover,
   useRevokeInvite,
+  useTransferOwnership,
 } from '../../hooks/useBoards';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { Button } from '../ui/Button';
@@ -43,6 +44,7 @@ function BoardRow({ board, canDelete }: { board: Board; canDelete: boolean }) {
   const leave = useLeaveBoard();
   const removeMember = useRemoveMember();
   const revoke = useRevokeInvite();
+  const transfer = useTransferOwnership();
   const active = useActiveBoard();
   const switchBoard = useSwitchBoard();
   const { muted, setMuted } = useBoardMuted(board.id);
@@ -207,6 +209,22 @@ function BoardRow({ board, canDelete }: { board: Board; canDelete: boolean }) {
                 <span className={boardStyles.memberName}>{m.email}</span>
                 <span className={boardStyles.rowMeta}>{t(`board.role.${m.role}`)}</span>
               </span>
+              {owner && !m.isMe && (
+                <button
+                  type="button"
+                  className={boardStyles.linkButton}
+                  onClick={() =>
+                    confirmThen(t('board.makeOwnerConfirm', { email: m.email }), t('board.makeOwner'), () =>
+                      transfer.mutate(
+                        { boardId: board.id, userId: m.userId },
+                        notify(t('board.ownerChanged', { email: m.email }))
+                      )
+                    )
+                  }
+                >
+                  {t('board.makeOwner')}
+                </button>
+              )}
               {owner && !m.isMe && (
                 <button
                   type="button"
