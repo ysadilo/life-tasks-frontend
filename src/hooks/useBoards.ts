@@ -163,6 +163,11 @@ export const useRemoveMember = () =>
     api.delete<void>(`/boards/${boardId}/members/${userId}`)
   );
 
+export const useTransferOwnership = () =>
+  useBoardMutation(({ boardId, userId }: { boardId: string; userId: string }) =>
+    api.put<void>(`/boards/${boardId}/owner`, { userId })
+  );
+
 export const useRevokeInvite = () =>
   useBoardMutation(({ boardId, inviteId }: { boardId: string; inviteId: string }) =>
     api.delete<void>(`/boards/${boardId}/invites/${inviteId}`)
