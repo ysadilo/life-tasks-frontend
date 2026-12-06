@@ -30,41 +30,6 @@ export function SheetBody({ children }: { children: ReactNode }) {
   return <div className={styles.body}>{children}</div>;
 }
 
-/** The property list. */
-export function SheetProps({ children }: { children: ReactNode }) {
-  return <div className={styles.props}>{children}</div>;
-}
-
-interface SheetFieldProps {
-  label: string;
-  children: ReactNode;
-  /** Edit mode: controls are taller, so align the label to the top row (e.g. Duration with its stepper). */
-  top?: boolean;
-  /** Edit mode: on phones the label sits above its control. */
-  stackOnMobile?: boolean;
-  /** View mode: a read-only value (15px text, 44px row). */
-  readOnly?: boolean;
-}
-
-/** One property: label on the left, its value or control on the right. */
-export function SheetField({ label, children, top, stackOnMobile, readOnly }: SheetFieldProps) {
-  return (
-    <div
-      className={[
-        styles.row,
-        top ? styles.rowTop : '',
-        stackOnMobile ? styles.stackOnMobile : '',
-        readOnly ? styles.readOnly : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-    >
-      <span className={styles.label}>{label}</span>
-      <div className={styles.value}>{children}</div>
-    </div>
-  );
-}
-
 /** "NOTES", with an optional note on the right (e.g. "2 of 4 done"). */
 export function NotesHeading({ aside }: { aside?: string | null }) {
   const { t } = useTranslation();
