@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseDuration } from './taskMeta';
-import { dueDayLabel, relativeDayLabel, weekendDay } from './dateUtils';
+import { dueDayLabel, localISODate, relativeDayLabel, weekendDay } from './dateUtils';
 
 describe('parseDuration', () => {
   it.each([
@@ -45,4 +45,16 @@ describe('dueDayLabel', () => {
     ['2027-01-04', 'Mon, 4 Jan 2027'],
     ['2026-08-26T00:00:00.000Z', 'Today, Wed 26 Aug'],
   ])('%s → %s', (iso, label) => expect(dueDayLabel(iso, 'en', now)).toBe(label));
+});
+
+describe('localISODate', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('names the local calendar day east of UTC, where local midnight is the previous UTC day', () => {
+    vi.stubEnv('TZ', 'Europe/Kyiv');
+    // The calendar asks the API for its range by these days: Sun 6 Dec must stay 6 Dec.
+    expect(localISODate(new Date(2026, 11, 6))).toBe('2026-12-06');
+  });
 });
