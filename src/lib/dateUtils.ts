@@ -30,10 +30,6 @@ export function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
-export function toISODate(date: Date): string {
-  return startOfDay(date).toISOString().slice(0, 10);
-}
-
 /** `YYYY-MM-DD` for a Date's local wall-clock day (matches an <input type="date"> value). */
 export function localISODate(date = new Date()): string {
   const y = date.getFullYear();

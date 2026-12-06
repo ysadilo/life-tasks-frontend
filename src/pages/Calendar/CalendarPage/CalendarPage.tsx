@@ -8,9 +8,9 @@ import {
   buildMonthGrid,
   formatMonthTitle,
   formatWeekRangeTitle,
+  localISODate,
   startOfDay,
   startOfWeek,
-  toISODate,
 } from '../../../lib/dateUtils';
 import { buildCalendarEntries } from '../../../lib/calendarEntries';
 import { WeekView } from '../WeekView';
@@ -36,8 +36,8 @@ export default function CalendarPage() {
       const start = startOfWeek(anchor);
       const last = addDays(start, 6);
       return {
-        from: toISODate(start),
-        to: toISODate(last),
+        from: localISODate(start),
+        to: localISODate(last),
         fromDate: start,
         toDate: last,
         title: formatWeekRangeTitle(start, i18n.language),
@@ -45,8 +45,8 @@ export default function CalendarPage() {
     }
     const cells = buildMonthGrid(anchor);
     return {
-      from: toISODate(cells[0].date),
-      to: toISODate(cells[cells.length - 1].date),
+      from: localISODate(cells[0].date),
+      to: localISODate(cells[cells.length - 1].date),
       fromDate: cells[0].date,
       toDate: cells[cells.length - 1].date,
       title: formatMonthTitle(anchor, i18n.language),
