@@ -22,6 +22,8 @@ export interface Task {
   /** Only for `recurrence: 'custom'`: repeat every `recurrenceInterval` × `recurrenceUnit`. */
   recurrenceInterval?: number | null;
   recurrenceUnit?: RecurrenceUnit | null;
+  /** `weekly` / custom weeks: the weekdays it falls on (0 = Sunday); empty = the start date's weekday. */
+  recurrenceDays?: number[];
   recurrenceEndDate?: string | null;
   /** Reminder: days before the due date (0 = on the day); null = no reminder. */
   notifyDaysBefore?: number | null;

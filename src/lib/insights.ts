@@ -1,7 +1,7 @@
 import type { Energy, Feeling, LifeAreaId, Task } from '../models';
 import { addDays, buildMonthGrid, localISODate, startOfDay, startOfWeek } from './dateUtils';
 import { ENERGIES } from './taskMeta';
-import { occurrencesBetween, isOccurrenceDone } from './recurrence';
+import { occurrencesBetween, routineHistory } from './recurrence';
 
 export type InsightRange = 'week' | 'month' | 'year';
 export const INSIGHT_RANGES: InsightRange[] = ['week', 'month', 'year'];
@@ -316,21 +316,13 @@ export interface Habit {
 
 /** Top repeating tasks by how many scheduled days in a row they were completed, counting back from the latest. */
 export function habitStreaks(recurring: Task[], now: Date, limit = 3): Habit[] {
-  const today = startOfDay(now);
   return recurring
-    .map((task) => {
-      const days = occurrencesBetween(task, addDays(today, -HABIT_LOOKBACK_DAYS), today).reverse();
-      // Today's occurrence only counts once ticked; leaving it open isn't a miss yet.
-      const settled =
-        days[0] && days[0].getTime() === today.getTime() && !isOccurrenceDone(task, days[0]) ? days.slice(1) : days;
-      const firstMiss = settled.findIndex((d) => !isOccurrenceDone(task, d));
-      return {
-        id: task.id,
-        title: task.title,
-        streak: firstMiss === -1 ? settled.length : firstMiss,
-        atRisk: (task.missedDates ?? []).length > 0,
-      };
-    })
+    .map((task) => ({
+      id: task.id,
+      title: task.title,
+      streak: routineHistory(task, now, { past: 0, lookbackDays: HABIT_LOOKBACK_DAYS }).streak,
+      atRisk: (task.missedDates ?? []).length > 0,
+    }))
     .filter((h) => h.streak > 0 || h.atRisk)
     .sort((a, b) => b.streak - a.streak)
     .slice(0, limit);

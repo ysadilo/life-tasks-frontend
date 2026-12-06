@@ -16,6 +16,7 @@ export interface TaskDraft {
   recurrence?: Recurrence | null;
   recurrenceInterval?: number | null;
   recurrenceUnit?: RecurrenceUnit | null;
+  recurrenceDays?: number[];
   /** `YYYY-MM-DD`. */
   recurrenceEndDate?: string | null;
   assigneeId?: string | null;
@@ -52,6 +53,7 @@ export function draftToInput(draft: TaskDraft, status: TaskStatus, shared: boole
     recurrence: draft.recurrence ?? null,
     recurrenceInterval: custom ? (draft.recurrenceInterval ?? null) : null,
     recurrenceUnit: custom ? (draft.recurrenceUnit ?? null) : null,
+    recurrenceDays: draft.recurrence ? (draft.recurrenceDays ?? []) : [],
     recurrenceEndDate:
       draft.recurrence && draft.recurrenceEndDate ? new Date(draft.recurrenceEndDate).toISOString() : null,
     // The BE fires reminders in the user's own time zone, so it travels with the time.

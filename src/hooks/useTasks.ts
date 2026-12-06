@@ -64,6 +64,7 @@ export interface TaskInput {
   recurrence?: Recurrence | null;
   recurrenceInterval?: number | null;
   recurrenceUnit?: RecurrenceUnit | null;
+  recurrenceDays?: number[];
   recurrenceEndDate?: string | null;
   notifyDaysBefore?: number | null;
   notifyTime?: string | null;

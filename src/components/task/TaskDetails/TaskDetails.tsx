@@ -7,28 +7,27 @@ import { SamoyedNudge } from '../../ui/Samoyed';
 import { RichText } from '../../ui/RichText';
 import { PriorityFlag } from '../MetaChip';
 import { ReminderIcon } from '../ReminderIcon';
-import {
-  NotesHeading,
-  SheetBody,
-  SheetField,
-  SheetFooter,
-  SheetHead,
-  SheetProps,
-  SheetTitle,
-  useTaskSubtitle,
-} from '../TaskSheet';
+import { NotesHeading, SheetBody, SheetFooter, SheetHead, SheetTitle } from '../TaskSheet';
 import { useLifeAreaLookup } from '../../../hooks/useLifeAreas';
 import { useBoardMembers } from '../../../hooks/useBoards';
+import { useIsMobile } from '../../../hooks/useIsMobile';
+import { useSkipTodayWithUndo } from '../../../hooks/useSkipTodayWithUndo';
 import { useSetTaskDone, useUpdateTask, useUpdateTaskStatus } from '../../../hooks/useTasks';
 import { useDeleteTaskWithUndo } from '../../../hooks/useDeleteTaskWithUndo';
 import { leaveThen } from '../taskLeavingStore';
 import { canActOn } from '../../../lib/assigneeView';
 import { checklistProgress, isBlankHtml } from '../../../lib/richText';
-import { dayMonthLabel, dueDayLabel } from '../../../lib/dateUtils';
+import { dayMonthLabel, dueDayLabel, localISODate } from '../../../lib/dateUtils';
 import { lifeAreaColorVar } from '../../../lib/lifeAreas';
 import { tryAppear } from '../../../lib/samoyed';
 import { daysOverdue, isOverdue } from '../../../lib/taskDates';
-import { hasOccurrenceOn, isOccurrenceDone, recurrenceLabel } from '../../../lib/recurrence';
+import {
+  hasOccurrenceOn,
+  isOccurrenceDone,
+  occurrencesBetween,
+  recurrenceLabel,
+  routineHistory,
+} from '../../../lib/recurrence';
 import { hasReminder, reminderLabel } from '../../../lib/reminder';
 import { formatMinutes } from '../../../lib/taskMeta';
 import type { Task } from '../../../models';
@@ -85,14 +84,25 @@ const CHECK = (
   </svg>
 );
 
-/** Task sheet in view mode (v7): read-only properties, checklist ticks save at once; Edit opens the form. */
+/** One of the main fields: label above, value below (v7 view mode). */
+function MainField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className={styles.mainField}>
+      <span className={styles.mainLabel}>{label}</span>
+      <span className={styles.mainValue}>{children}</span>
+    </div>
+  );
+}
+
+/** Task sheet in view mode: When (or Repeats) and Life area first, details as quiet chips, notes below.
+ *  Checklist ticks save at once; Edit opens the composer. */
 export function TaskDetails({ task, onEdit, onClose }: TaskDetailsProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const areas = useLifeAreaLookup();
   const area = task.areaId ? areas.get(task.areaId) : undefined;
   const board = useBoardMembers();
-  const subtitle = useTaskSubtitle(task);
+  const isMobile = useIsMobile();
   // The day "Mark done" ticks for a repeating task; fixed for the sheet's lifetime like Today's checkboxes.
   const today = useMemo(() => new Date(), []);
 
@@ -130,22 +140,100 @@ export function TaskDetails({ task, onEdit, onClose }: TaskDetailsProps) {
 
   // Mark done / not done, as the row checkbox does (a repeating task: today's occurrence, if it has one).
   const setDone = useSetTaskDone();
-  const canTick = canActOn(task, board.shared, board.me?.userId) && (!task.recurrence || hasOccurrenceOn(task, today));
+  const plannedToday = !!task.recurrence && hasOccurrenceOn(task, today);
+  const canTick = canActOn(task, board.shared, board.me?.userId) && (!task.recurrence || plannedToday);
   const isDone = task.recurrence ? isOccurrenceDone(task, today) : task.status === 'done';
   const toggleDone = () => {
     onClose();
     setDone(task, !isDone, today);
+  };
+  // A routine's open occurrence today can be skipped instead (with Undo).
+  const skipToday = useSkipTodayWithUndo();
+  const canSkip = plannedToday && !isDone && canActOn(task, board.shared, board.me?.userId);
+  const skip = () => {
+    onClose();
+    void skipToday(task, today);
   };
 
   const nudge = isOverdue(task) && daysOverdue(task) >= NUDGE_AFTER_DAYS && tryAppear('overdue');
   const hasNotes = !!description && !isBlankHtml(description);
   const progress = hasNotes ? checklistProgress(description) : null;
 
+  const eyebrow = task.recurrence
+    ? t(plannedToday ? 'taskView.routineToday' : 'taskView.routine')
+    : t('taskView.taskIn', { list: t(`taskForm.list.${task.status}`) });
+  // A Today task without a day of its own reads as today; an undated backlog task as Someday.
+  const when = task.dueDate
+    ? dueDayLabel(task.dueDate, lang)
+    : task.status === 'today'
+      ? dueDayLabel(localISODate(today), lang)
+      : task.status === 'backlog'
+        ? t('taskForm.someday')
+        : null;
+
+  const history = task.recurrence ? routineHistory(task, today, isMobile ? { past: 4, next: 2 } : { past: 7 }) : null;
+  const nextDay =
+    task.recurrence &&
+    occurrencesBetween(
+      task,
+      new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1),
+      new Date(today.getFullYear() + 1, today.getMonth(), today.getDate())
+    )[0];
+  const schedule =
+    task.recurrence &&
+    task.dueDate &&
+    [
+      t('taskView.since', { day: dayMonthLabel(task.dueDate, lang) }),
+      task.recurrenceEndDate
+        ? t('taskView.until', { day: dayMonthLabel(task.recurrenceEndDate, lang) })
+        : t('taskView.noEnd'),
+      nextDay && t('taskView.nextAfterToday', { day: dueDayLabel(localISODate(nextDay), lang) }),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+
+  const chips: { key: string; icon?: ReactNode; label: string }[] = [
+    ...(task.priority
+      ? [
+          {
+            key: 'priority',
+            icon: <PriorityFlag priority={task.priority} />,
+            label: t(`taskForm.priorityOption.${task.priority}`),
+          },
+        ]
+      : []),
+    ...(task.estimatedMinutes != null
+      ? [{ key: 'time', icon: CLOCK, label: formatMinutes(task.estimatedMinutes) }]
+      : []),
+    ...(task.energy
+      ? [
+          {
+            key: 'energy',
+            icon: BOLT,
+            label: t('taskView.energyChip', { level: t(`taskForm.energyOption.${task.energy}`) }),
+          },
+        ]
+      : []),
+    ...(task.dueDate && hasReminder(task)
+      ? [{ key: 'reminder', icon: <ReminderIcon />, label: reminderLabel(t, task, lang) }]
+      : []),
+    ...(task.feeling
+      ? [{ key: 'feeling', label: `${t('taskView.feeling')} · ${t(`reflect.feeling.${task.feeling}`)}` }]
+      : []),
+    ...(task.actualMinutes != null
+      ? [{ key: 'took', label: `${t('taskView.took')} · ${formatMinutes(task.actualMinutes)}` }]
+      : []),
+  ];
+
   return (
     <div className={styles.view}>
       <SheetHead
-        title={<SheetTitle>{task.title}</SheetTitle>}
-        subtitle={subtitle}
+        title={
+          <>
+            <span className={styles.eyebrow}>{eyebrow}</span>
+            <SheetTitle>{task.title}</SheetTitle>
+          </>
+        }
         actions={
           <>
             <Button type="button" variant="secondary" className={styles.headBtn} onClick={edit}>
@@ -173,64 +261,70 @@ export function TaskDetails({ task, onEdit, onClose }: TaskDetailsProps) {
             }
           />
         )}
-        <SheetProps>
-          {task.dueDate && (
-            <SheetField readOnly label={task.recurrence ? t('taskForm.startsOn') : t('taskForm.dueDate')}>
-              {CALENDAR}
-              {dueDayLabel(task.dueDate, lang)}
-            </SheetField>
-          )}
-          {task.recurrence && (
-            <SheetField readOnly label={t('taskForm.recurrence')}>
-              {REPEAT}
-              {recurrenceLabel(t, task)}
-              {task.recurrenceEndDate &&
-                ` · ${t('taskForm.recurrenceEnd')} ${dayMonthLabel(task.recurrenceEndDate, lang)}`}
-            </SheetField>
-          )}
-          {task.dueDate && hasReminder(task) && (
-            <SheetField readOnly label={t('taskForm.notify')}>
-              <span className={styles.icon}>
-                <ReminderIcon />
+
+        <section className={styles.main}>
+          <div className={styles.mainGrid}>
+            {task.recurrence ? (
+              <MainField label={t('taskForm.recurrence')}>
+                {REPEAT}
+                {recurrenceLabel(t, task)}
+              </MainField>
+            ) : (
+              when && (
+                <MainField label={t('taskForm.when')}>
+                  {CALENDAR}
+                  {when}
+                </MainField>
+              )
+            )}
+            <MainField label={t('taskForm.area')}>
+              {area ? (
+                <>
+                  <span className={styles.dot} style={{ background: lifeAreaColorVar(area.order) }} />
+                  {area.name}
+                </>
+              ) : (
+                <span className={styles.muted}>{t('taskForm.areaNone')}</span>
+              )}
+            </MainField>
+          </div>
+          {schedule && <span className={styles.schedule}>{schedule}</span>}
+        </section>
+
+        {chips.length > 0 && (
+          <div className={styles.chips}>
+            {chips.map((chip) => (
+              <span key={chip.key} className={styles.chip}>
+                {chip.icon}
+                {chip.label}
               </span>
-              {reminderLabel(t, task, lang)}
-            </SheetField>
-          )}
-          {area && (
-            <SheetField readOnly label={t('taskForm.area')}>
-              <span className={styles.dot} style={{ background: lifeAreaColorVar(area.order) }} />
-              {area.name}
-            </SheetField>
-          )}
-          {task.priority && (
-            <SheetField readOnly label={t('taskForm.priority')}>
-              <PriorityFlag priority={task.priority} />
-              {t(`taskForm.priorityOption.${task.priority}`)}
-            </SheetField>
-          )}
-          {task.estimatedMinutes != null && (
-            <SheetField readOnly label={t('taskForm.duration')}>
-              {CLOCK}
-              {formatMinutes(task.estimatedMinutes)}
-            </SheetField>
-          )}
-          {task.energy && (
-            <SheetField readOnly label={t('taskForm.energy')}>
-              {BOLT}
-              {t(`taskForm.energyOption.${task.energy}`)}
-            </SheetField>
-          )}
-          {task.feeling && (
-            <SheetField readOnly label={t('taskView.feeling')}>
-              {t(`reflect.feeling.${task.feeling}`)}
-            </SheetField>
-          )}
-          {task.actualMinutes != null && (
-            <SheetField readOnly label={t('taskView.took')}>
-              {formatMinutes(task.actualMinutes)}
-            </SheetField>
-          )}
-        </SheetProps>
+            ))}
+          </div>
+        )}
+
+        {history && history.days.length > 0 && (
+          <section className={styles.recent}>
+            <div className={styles.sectionHead}>
+              <span className={styles.mainLabel}>{t('taskView.recent')}</span>
+              {history.rate != null && (
+                <span className={styles.muted}>
+                  {t('taskView.recentStats', { count: history.streak, rate: history.rate })}
+                </span>
+              )}
+            </div>
+            <ol className={styles.strip}>
+              {history.days.map(({ day, state }) => (
+                <li key={day.getTime()} className={styles.stripDay}>
+                  <span className={styles.mark} data-state={state} aria-hidden />
+                  <span className={styles.stripLabel}>
+                    {state === 'today' ? t('taskForm.dateToday') : dayMonthLabel(localISODate(day), lang)}
+                    <span className={styles.srOnly}> · {t(`taskView.state.${state}`)}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         {hasNotes && (
           <section className={styles.notes}>
@@ -241,7 +335,7 @@ export function TaskDetails({ task, onEdit, onClose }: TaskDetailsProps) {
         )}
       </SheetBody>
 
-      {(canMoveToBacklog || canAddToToday || canTick) && (
+      {(canMoveToBacklog || canAddToToday || canSkip || canTick) && (
         <SheetFooter
           stretchOnMobile
           start={
@@ -249,10 +343,14 @@ export function TaskDetails({ task, onEdit, onClose }: TaskDetailsProps) {
               <Button type="button" variant="secondary" className={styles.footBtn} onClick={() => moveTo('backlog')}>
                 {t('taskForm.moveToBacklog')}
               </Button>
+            ) : canAddToToday ? (
+              <Button type="button" variant="secondary" className={styles.footBtn} onClick={() => moveTo('today')}>
+                {t('taskForm.addToToday')}
+              </Button>
             ) : (
-              canAddToToday && (
-                <Button type="button" variant="secondary" className={styles.footBtn} onClick={() => moveTo('today')}>
-                  {t('taskForm.addToToday')}
+              canSkip && (
+                <Button type="button" variant="secondary" className={styles.footBtn} onClick={skip}>
+                  {t('task.swipe.skipToday')}
                 </Button>
               )
             )
@@ -266,6 +364,7 @@ export function TaskDetails({ task, onEdit, onClose }: TaskDetailsProps) {
           )}
         </SheetFooter>
       )}
+      {task.recurrence && <p className={styles.editHint}>{t('taskView.editHint')}</p>}
     </div>
   );
 }
