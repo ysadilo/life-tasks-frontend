@@ -3,8 +3,17 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 14px;
-  padding: 10px;
+  /* Bleeds into the list's side padding like TaskRow, so the divider spans it; the text stays put. */
+  --bleed: 20px;
+  margin-inline: calc(-1 * var(--bleed));
+  padding: 10px calc(10px + var(--bleed));
   border-bottom: 1px solid var(--color-row-divider);
+}
+
+@media (max-width: 768px) {
+  .row {
+    --bleed: 10px;
+  }
 }
 
 .clickable {
