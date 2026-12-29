@@ -22,7 +22,7 @@
 
 .editor {
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-field);
   background: var(--color-surface);
 }
 
@@ -116,8 +116,8 @@
 }
 
 .editor:focus-within {
-  outline: 2px solid var(--color-accent-border);
-  outline-offset: 1px;
+  border-color: var(--color-border-focus);
+  box-shadow: var(--shadow-input-focus);
 }
 
 .linkForm {

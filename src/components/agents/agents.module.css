@@ -131,8 +131,8 @@
 }
 
 .pillActive {
-  background: var(--color-accent-light-bg);
-  border-color: var(--color-accent-border);
+  border-color: var(--color-active-border);
+  background: var(--color-selected-bg);
 }
 
 .steps {
@@ -397,8 +397,8 @@
 }
 
 .boardChipOn {
-  border-color: var(--color-accent-border);
-  background: var(--color-accent-light-bg);
+  border-color: var(--color-active-border);
+  background: var(--color-selected-bg);
   color: var(--color-text);
 }
 
