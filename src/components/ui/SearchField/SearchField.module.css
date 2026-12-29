@@ -24,13 +24,13 @@
   padding: 0 12px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   color: var(--color-text-muted);
 }
 
 .search:focus-within {
-  border-color: var(--color-text);
-  box-shadow: 0 0 0 0.5px var(--color-text);
+  border-color: var(--color-border-focus);
+  box-shadow: var(--shadow-input-focus);
 }
 
 .input {
@@ -103,13 +103,14 @@
   width: auto;
   height: 44px;
   padding: 0 6px 0 12px;
-  border: 1.5px solid var(--color-text);
+  border: 1px solid var(--color-border-focus);
   border-radius: 12px;
+  box-shadow: var(--shadow-input-focus);
 }
 
 [data-compact] .search:focus-within {
-  border-color: var(--color-text);
-  box-shadow: none;
+  border-color: var(--color-border-focus);
+  box-shadow: var(--shadow-input-focus);
 }
 
 [data-compact] .key {

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal } from '../../ui/Modal';
 import { Button } from '../../ui/Button';
 import { Input } from '../../ui/Input';
+import { RenameForm } from '../../ui/RenameForm';
 import { useLifeAreas, useCreateLifeArea, useRenameLifeArea, useDeleteLifeArea } from '../../../hooks/useLifeAreas';
 import { MAX_LIFE_AREAS, lifeAreaColorVar } from '../../../lib/lifeAreas';
 import { lifeAreasModal, useLifeAreasModalOpen } from '../lifeAreasModalStore';
@@ -29,22 +30,10 @@ export function LifeAreasManager() {
   const deleteArea = useDeleteLifeArea();
 
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState('');
   const [newName, setNewName] = useState('');
 
   const count = areas?.length ?? 0;
   const atLimit = count >= MAX_LIFE_AREAS;
-
-  const startRename = (id: string, name: string) => {
-    setEditingId(id);
-    setEditValue(name);
-  };
-
-  const saveRename = (id: string) => {
-    const name = editValue.trim();
-    if (!name) return;
-    renameArea.mutate({ id, name }, { onSuccess: () => setEditingId(null) });
-  };
 
   const onAdd = (e: FormEvent) => {
     e.preventDefault();
@@ -62,33 +51,20 @@ export function LifeAreasManager() {
           <div key={area.id} className={styles.row}>
             <span className={styles.dot} style={{ background: lifeAreaColorVar(area.order) }} />
             {editingId === area.id ? (
-              <form
-                className={styles.renameForm}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  saveRename(area.id);
-                }}
-              >
-                <Input
-                  autoFocus
-                  className={styles.renameInput}
-                  value={editValue}
-                  onChange={(e) => setEditValue(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Escape' && setEditingId(null)}
-                />
-                <Button type="submit" variant="primary" disabled={!editValue.trim()}>
-                  {t('lifeAreasModal.save')}
-                </Button>
-                <button type="button" className={styles.action} onClick={() => setEditingId(null)}>
-                  {t('lifeAreasModal.cancel')}
-                </button>
-              </form>
+              <RenameForm
+                initialValue={area.name}
+                saveLabel={t('lifeAreasModal.save')}
+                cancelLabel={t('lifeAreasModal.cancel')}
+                pending={renameArea.isPending}
+                onSave={(name) => renameArea.mutate({ id: area.id, name }, { onSuccess: () => setEditingId(null) })}
+                onCancel={() => setEditingId(null)}
+              />
             ) : (
               <>
                 <span className={styles.name}>{area.name}</span>
                 <span className={styles.taskCount}>{t('lifeAreasModal.tasksCount', { count: area.taskCount })}</span>
                 <span className={styles.actions}>
-                  <button type="button" className={styles.action} onClick={() => startRename(area.id, area.name)}>
+                  <button type="button" className={styles.action} onClick={() => setEditingId(area.id)}>
                     {t('lifeAreasModal.rename')}
                   </button>
                   <button

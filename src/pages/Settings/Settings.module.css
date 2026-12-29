@@ -184,7 +184,8 @@
 
 .select:focus-visible {
   outline: none;
-  border-color: var(--color-text);
+  border-color: var(--color-border-focus);
+  box-shadow: var(--shadow-input-focus);
 }
 
 .selectArrow {

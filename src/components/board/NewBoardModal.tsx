@@ -92,7 +92,10 @@ function NewBoardForm() {
               className={[styles.choice, shared === value ? styles.choiceActive : ''].filter(Boolean).join(' ')}
               onClick={() => setShared(value)}
             >
-              <span className={styles.rowName}>{t(value ? 'board.shared' : 'board.justMe')}</span>
+              <span className={styles.choiceHead}>
+                <span className={styles.rowName}>{t(value ? 'board.shared' : 'board.justMe')}</span>
+                <span className={styles.radio} aria-hidden />
+              </span>
               <span className={styles.rowMeta}>{t(value ? 'board.sharedHint' : 'board.justMeHint')}</span>
             </button>
           ))}

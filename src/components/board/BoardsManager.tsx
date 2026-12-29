@@ -15,10 +15,10 @@ import {
 } from '../../hooks/useBoards';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { Button } from '../ui/Button';
-import { Input } from '../ui/Input';
 import { Switch } from '../ui/Switch';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { MenuButton, type MenuItem } from '../ui/MenuButton';
+import { RenameForm } from '../ui/RenameForm';
 import { PanelClose, SidePanel } from '../ui/SidePanel';
 import { toast } from '../ui/Toast';
 import { useBoardMuted } from '../../hooks/useBoardMutes';
@@ -51,7 +51,6 @@ function BoardRow({ board, canDelete }: { board: Board; canDelete: boolean }) {
   const current = active?.id === board.id;
   const owner = board.role === 'owner';
   const [editing, setEditing] = useState(false);
-  const [name, setName] = useState(board.name);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [showMembers, setShowMembers] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
@@ -65,13 +64,9 @@ function BoardRow({ board, canDelete }: { board: Board; canDelete: boolean }) {
     onError: () => toast.show(t('board.actionFailed')),
   });
 
-  const saveName = () => {
-    const trimmed = name.trim();
-    if (!trimmed || trimmed === board.name) return setEditing(false);
-    rename.mutate(
-      { id: board.id, name: trimmed },
-      { ...notify(t('board.renamed')), onSettled: () => setEditing(false) }
-    );
+  const saveName = (name: string) => {
+    if (name === board.name) return setEditing(false);
+    rename.mutate({ id: board.id, name }, { ...notify(t('board.renamed')), onSettled: () => setEditing(false) });
   };
 
   const meta = board.shared ? t('board.membersCount', { count: board.members.length }) : t('board.personal');
@@ -83,10 +78,7 @@ function BoardRow({ board, canDelete }: { board: Board; canDelete: boolean }) {
       owner && {
         label: t('board.rename'),
         icon: <RenameIcon />,
-        onSelect: () => {
-          setName(board.name);
-          setEditing(true);
-        },
+        onSelect: () => setEditing(true),
       },
       owner && {
         label: t(board.coverKey ? 'board.changePicture' : 'board.addPicture'),
@@ -138,23 +130,14 @@ function BoardRow({ board, canDelete }: { board: Board; canDelete: boolean }) {
       <div className={styles.row}>
         <BoardTile id={board.id} name={board.name} coverKey={board.coverKey} className={styles.tile} />
         {editing ? (
-          <form
-            className={styles.renameForm}
-            onSubmit={(e) => {
-              e.preventDefault();
-              saveName();
-            }}
-          >
-            <Input
-              autoFocus
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
-            />
-            <Button type="submit" variant="primary" disabled={!name.trim() || rename.isPending}>
-              {t('board.save')}
-            </Button>
-          </form>
+          <RenameForm
+            initialValue={board.name}
+            saveLabel={t('board.save')}
+            cancelLabel={t('board.cancel')}
+            pending={rename.isPending}
+            onSave={saveName}
+            onCancel={() => setEditing(false)}
+          />
         ) : (
           <span className={styles.text}>
             <span className={styles.name}>{board.name}</span>
@@ -170,7 +153,7 @@ function BoardRow({ board, canDelete }: { board: Board; canDelete: boolean }) {
               {t('board.switch')}
             </Button>
           ))}
-        {isMobile ? (
+        {editing ? null : isMobile ? (
           <button
             type="button"
             className={styles.more}

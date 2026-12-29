@@ -29,3 +29,4 @@ export { Logo } from './Logo';
 export { ToggleChip, ToggleChips, type ToggleOption } from './ToggleChips';
 export { SelectChip } from './SelectChip';
 export { MenuButton, type MenuItem } from './MenuButton';
+export { RenameForm } from './RenameForm';

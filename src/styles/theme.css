@@ -4,6 +4,8 @@
   --radius-sm: 8px;
   --radius-pill: 999px;
   --radius-input: 10px;
+  /* Text fields: inputs, textareas, search. */
+  --radius-field: 12px;
   --radius-card: 16px;
   --radius-shell: 14px;
   --radius-checkbox: 50%;
@@ -37,6 +39,9 @@
   --color-focus-halo: #f8f9c2;
   --color-focus-ring: #2e3439;
   --color-accent-hover-border: #23292c;
+  /* Focused text fields: a 1px slate-450 border in light, 1.5px light ink in dark. */
+  --color-border-focus: #969da1;
+  --shadow-input-focus: none;
   --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.06), 0 24px 40px -12px rgba(0, 0, 0, 0.16);
   --shadow-drag: 0 12px 24px -8px rgba(0, 0, 0, 0.25);
 
@@ -54,6 +59,8 @@
   --color-accent-count-text: #2e3439;
 
   --color-accent-light-bg: #f8f9c2;
+  /* A picked option card or pill: pale acid fill, --color-active-border outline. */
+  --color-selected-bg: #fafbda;
   --color-accent-light-border: #e2e800;
   /* Calendar's today column / cell. */
   --color-today-bg: #f8f9c2;
@@ -160,6 +167,8 @@
   --color-focus-halo: #3d3f12;
   --color-focus-ring: #d2d81a;
   --color-accent-hover-border: #6e777c;
+  --color-border-focus: #eceeef;
+  --shadow-input-focus: 0 0 0 0.5px #eceeef;
   --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 24px 40px -12px rgba(0, 0, 0, 0.55);
   --shadow-drag: 0 12px 24px -8px rgba(0, 0, 0, 0.6);
 
@@ -175,6 +184,7 @@
   --color-accent-count-text: #22282b;
 
   --color-accent-light-bg: #3a3d1a;
+  --color-selected-bg: #3a3d1a;
   --color-accent-light-border: #6b6f12;
   --color-today-bg: #34371c;
   --color-today-border: #6b6f12;
