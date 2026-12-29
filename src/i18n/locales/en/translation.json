@@ -631,9 +631,16 @@
     "monthCount_other": "{{count}} tasks this month"
   },
   "samoyed": {
-    "setting": "Samoyed",
+    "setting": "Mascot",
+    "mascot": {
+      "samoyed": "Samoyed",
+      "frenchie": "Frenchie",
+      "cat": "Cat",
+      "golden": "Golden"
+    },
+    "frequency": "How often it speaks",
     "modeHint": {
-      "off": "The dog stays out of your way.",
+      "off": "Your mascot stays out of your way.",
       "bigWins": "All done, Triage cleared, Streak.",
       "chatty": "Every scenario, up to 10 appearances a day."
     },
@@ -642,6 +649,64 @@
       "off": "Off",
       "bigWins": "Big wins only",
       "chatty": "Chatty"
+    },
+    "mascotPhrases": {
+      "cat": {
+        "allDone": [
+          "Purr-fect. All done.",
+          "Clean sweep. You may pet me now.",
+          "Nothing left. Sunbeam time.",
+          "Every box ticked. I approve."
+        ],
+        "triageCleared": [
+          "Yesterday's sorted. Purr.",
+          "Leftovers handled. Back to my nap.",
+          "Neat. I like neat.",
+          "Sorted faster than I land on my feet."
+        ],
+        "streak": [
+          "7 days in a row! Tuna?",
+          "Another day, another tick. I'm almost impressed.",
+          "Don't stop now. Streaks don't get nine lives.",
+          "Look at that streak. Purring loudly."
+        ],
+        "overdue": [
+          "This one's been staring at you.",
+          "Still here… knock it off the table?",
+          "A few days now. Do it or drop it?",
+          "This task is sulking in the corner."
+        ],
+        "heavyDay": [
+          "That's a lot. Shove one to tomorrow?",
+          "I'd knock half of these off the desk.",
+          "Even I can't nap through all that. Trim one?",
+          "Pick the top three. Ignore the rest, like I do."
+        ],
+        "roughCheckin": [
+          "Rough one. You still did it.",
+          "Hard tasks count double.",
+          "Come sit. I'll purr.",
+          "That was heavy. Curl up for a bit."
+        ],
+        "emptyBacklog": [
+          "Nothing to chase. Nap time.",
+          "Backlog's empty. Find a sunny spot.",
+          "Zero left. Stretch, then nap."
+        ],
+        "lateNight": [
+          "It's late. Even I'm asleep.",
+          "Midnight zoomies are my job, not yours.",
+          "Lights out? The list will keep."
+        ],
+        "handed": ["{{name}} batted one your way!", "Incoming from {{name}}!", "Pounce! {{name}} passed you a task."],
+        "welcomeBack": [
+          "Oh, you're back. Missed you.",
+          "There you are. Fine, pet me.",
+          "Welcome back. Let's start small.",
+          "Long time! Triage first?"
+        ],
+        "done6": "Six! Earned some tuna."
+      }
     },
     "phrases": {
       "allDone": [

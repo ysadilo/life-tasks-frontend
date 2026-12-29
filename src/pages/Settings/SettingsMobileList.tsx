@@ -7,7 +7,7 @@ import { useAgents } from '../../hooks/useAgents';
 import { useLifeAreas } from '../../hooks/useLifeAreas';
 import { useMyProfile } from '../../hooks/useMyProfile';
 import { MAX_LIFE_AREAS } from '../../lib/lifeAreas';
-import { AvatarMenu, LanguageSelect, NotificationsRow, SamoyedTabs, ThemeTabs } from './SettingControls';
+import { AvatarMenu, LanguageSelect, MascotControls, NotificationsRow, ThemeTabs } from './SettingControls';
 import { useSignOut } from '../../hooks/useSignOut';
 import { DeleteAccountRow } from './DeleteAccount';
 import styles from './Settings.module.css';
@@ -70,7 +70,7 @@ export function SettingsMobileList() {
         </div>
         <div className={styles.mStack}>
           <span className={styles.mLabel}>{t('samoyed.setting')}</span>
-          <SamoyedTabs />
+          <MascotControls />
         </div>
         <label className={styles.mRow}>
           {t('settings.language')}

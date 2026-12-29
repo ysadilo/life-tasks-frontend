@@ -2,6 +2,9 @@ import { localISODate } from './dateUtils';
 
 export type SamoyedMode = 'off' | 'bigWins' | 'chatty';
 
+export const MASCOTS = ['samoyed', 'frenchie', 'cat', 'golden'] as const;
+export type Mascot = (typeof MASCOTS)[number];
+
 export type MomentId =
   | 'allDone'
   | 'triageCleared'
@@ -33,6 +36,7 @@ const MIN_LOAD_HISTORY = 2;
 
 interface Stored {
   mode: SamoyedMode;
+  mascot: Mascot;
   day: string;
   /** Moment ids; per-board ones are `${id}:${boardId}`. */
   shown: string[];
@@ -47,6 +51,7 @@ const fresh = (stored?: Partial<Stored>): Stored => {
   const sameDay = stored?.day === day;
   return {
     mode: stored?.mode ?? 'chatty',
+    mascot: MASCOTS.find((m) => m === stored?.mascot) ?? 'samoyed',
     day,
     shown: sameDay ? (stored?.shown ?? []) : [],
     added: sameDay ? (stored?.added ?? 0) : 0,
@@ -75,6 +80,12 @@ export const getSamoyedMode = () => load().mode;
 
 export function setSamoyedMode(mode: SamoyedMode) {
   save({ ...load(), mode });
+}
+
+export const getMascot = () => load().mascot;
+
+export function setMascot(mascot: Mascot) {
+  save({ ...load(), mascot });
 }
 
 /** Whether the mode lets this moment through at all (ignores the daily limits). */

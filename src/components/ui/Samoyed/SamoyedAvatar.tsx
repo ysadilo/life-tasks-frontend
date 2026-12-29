@@ -1,35 +1,41 @@
-import type { MomentId } from '../../../lib/samoyed';
-import { artFor, FACE } from './art';
+import { useEffect, useId, useState } from 'react';
+import { getMascot, type Mascot, type MomentId } from '../../../lib/samoyed';
+import { loadArt } from './art';
 
 interface SamoyedAvatarProps {
   moment: MomentId;
   /** Diameter in px. */
   size?: number;
+  /** Defaults to the one chosen in Settings. */
+  mascot?: Mascot;
 }
 
-/** The dog as a round badge whose eyes, mouth, tilt and prop follow the moment. Decorative. */
-export function SamoyedAvatar({ moment, size = 128 }: SamoyedAvatarProps) {
-  const art = artFor(moment);
+/** The mascot as a round badge whose pose, face and props follow the moment. Decorative. */
+export function SamoyedAvatar({ moment, size = 128, mascot = getMascot() }: SamoyedAvatarProps) {
+  const uid = useId();
+  const [art, setArt] = useState('');
+
+  useEffect(() => {
+    let current = true;
+    loadArt(mascot, moment, uid).then(
+      (svg) => current && setArt(svg),
+      () => current && setArt('')
+    );
+    return () => {
+      current = false;
+    };
+  }, [mascot, moment, uid]);
+
+  // Our own build-time files, never user input, so setting the markup is safe.
   return (
     <svg
-      viewBox="0 0 612 612"
+      viewBox="110 120 2340 2340"
       width={size}
       height={size}
-      fill="none"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      fillRule="evenodd"
       aria-hidden="true"
       style={{ display: 'block', flex: 'none', borderRadius: '50%' }}
-    >
-      <rect width="612" height="612" fill={art.bg} />
-      <g transform={`rotate(${art.tilt} 306 330)`}>
-        <path fill="#fff" d={FACE.fur} />
-        <path stroke={FACE.ink} strokeWidth={7} d={FACE.fluff} />
-        {art.blush && FACE.cheeks}
-        {art.eyes}
-        {art.mouth}
-      </g>
-      {art.prop}
-    </svg>
+      dangerouslySetInnerHTML={{ __html: art }}
+    />
   );
 }

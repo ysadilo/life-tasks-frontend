@@ -1,12 +1,20 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES } from '../../i18n';
-import { FilePickButton, ProfileAvatar, SegmentedTabs, Switch, toast } from '../../components/ui';
+import { FilePickButton, ProfileAvatar, SamoyedAvatar, SegmentedTabs, Switch, toast } from '../../components/ui';
 import { useOutsideClick } from '../../hooks/useOutsideClick';
 import { useClearAvatar, useMyAvatarKey, useSetAvatar } from '../../hooks/useBoards';
 import { useMyProfile } from '../../hooks/useMyProfile';
 import { useNotificationsSwitch } from '../../hooks/usePushNotifications';
-import { getSamoyedMode, SAMOYED_MODES, setSamoyedMode, type SamoyedMode } from '../../lib/samoyed';
+import {
+  getMascot,
+  getSamoyedMode,
+  MASCOTS,
+  SAMOYED_MODES,
+  setMascot,
+  setSamoyedMode,
+  type SamoyedMode,
+} from '../../lib/samoyed';
 import { useTheme, type ThemeName } from '../../theme/ThemeProvider';
 import styles from './Settings.module.css';
 
@@ -26,11 +34,47 @@ export function ThemeTabs() {
   );
 }
 
-export function SamoyedTabs() {
+/** Which mascot shows up, and how often. */
+export function MascotControls() {
   const { t } = useTranslation();
   const [mode, setMode] = useState(getSamoyedMode);
+  const [mascot, setChosen] = useState(getMascot);
+  // The desktop sections and the mobile list are both in the DOM: each needs its own radio group.
+  const groupName = useId();
   return (
     <>
+      <div className={styles.mascots} role="radiogroup" aria-label={t('samoyed.setting')}>
+        {MASCOTS.map((id) => (
+          <label key={id} className={styles.mascot}>
+            <input
+              type="radio"
+              name={groupName}
+              value={id}
+              checked={id === mascot}
+              onChange={() => {
+                setMascot(id);
+                setChosen(id);
+              }}
+            />
+            <SamoyedAvatar moment="allDone" mascot={id} size={56} />
+            {t(`samoyed.mascot.${id}`)}
+            {id === mascot && (
+              <span className={styles.mascotCheck} aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <path
+                    d="M2 5.2l2 2 4-4.4"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            )}
+          </label>
+        ))}
+      </div>
+      <span className={styles.subLabel}>{t('samoyed.frequency')}</span>
       <SegmentedTabs
         value={mode}
         onChange={(value) => {
