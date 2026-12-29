@@ -1,0 +1,37 @@
+.form {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.input {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+/* Save + Cancel move as one: when the row is too narrow they wrap together under the field. */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.cancel {
+  flex: none;
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font: 500 13px/1 var(--font-sans);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.cancel:hover {
+  background: var(--color-hover-bg);
+}

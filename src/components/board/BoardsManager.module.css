@@ -48,13 +48,6 @@
   padding: 0 16px;
 }
 
-.renameForm {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  gap: 8px;
-}
-
 .members {
   display: flex;
   flex-direction: column;
