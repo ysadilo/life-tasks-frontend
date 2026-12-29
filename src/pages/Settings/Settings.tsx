@@ -11,7 +11,7 @@ import { MAX_LIFE_AREAS } from '../../lib/lifeAreas';
 import { useTheme } from '../../theme/ThemeProvider';
 import { SettingsShell, type SettingsSection } from './SettingsShell';
 import { SettingsMobileList } from './SettingsMobileList';
-import { AvatarMenu, LanguageSelect, NotificationsRow, SamoyedTabs, ThemeTabs } from './SettingControls';
+import { AvatarMenu, LanguageSelect, MascotControls, NotificationsRow, ThemeTabs } from './SettingControls';
 import { useNotificationsSwitch } from '../../hooks/usePushNotifications';
 import { useSignOut } from '../../hooks/useSignOut';
 import { DeleteAccountCard } from './DeleteAccount';
@@ -68,7 +68,7 @@ export default function Settings() {
           </div>
           <div className={styles.group}>
             <span className={styles.label}>{t('samoyed.setting')}</span>
-            <SamoyedTabs />
+            <MascotControls />
           </div>
         </section>
 
